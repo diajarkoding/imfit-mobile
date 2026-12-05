@@ -15,7 +15,7 @@ It does not describe future delta-sync work as implemented. Existing pull method
 
 | Area | Before | Current implementation |
 | --- | --- | --- |
-| Schema source control | Schema/seed/hardening SQL was outside standard CLI migration discovery | Three timestamped files are tracked in `supabase/migrations/` and recorded remotely |
+| Schema source control | Schema/seed/hardening SQL was outside standard CLI migration discovery | Three timestamped files are tracked in `supabase/migrations/` of the `imfit-supabase` repo and recorded remotely |
 | Workout push | `SyncManager` issued separate PostgREST upserts for `workout_logs`, every `exercise_logs` row, and every `workout_sets` row | One `upsert_workout_aggregate` RPC receives the whole aggregate; server work is one PostgreSQL transaction |
 | Failure acknowledgement | Failed workout push changed the parent to `SYNC_FAILED` | Failed RPC is rethrown to sync orchestration without changing acknowledgement rows; pending operation remains retryable |
 | Registration result | Missing session after signup was returned as an error | `RegisterResult` distinguishes `Authenticated` from `CheckEmail` |

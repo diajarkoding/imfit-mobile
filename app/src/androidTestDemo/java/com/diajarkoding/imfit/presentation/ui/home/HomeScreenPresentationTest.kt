@@ -56,6 +56,11 @@ class HomeScreenPresentationTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
+    @org.junit.Before
+    fun ensureDefaultLocale() {
+        rule.runOnUiThread { LocaleManager.setLanguage(rule.activity, "in") }
+    }
+
     private fun text(id: Int) = LocaleManager.getUpdatedContext(rule.activity).getString(id)
 
     @Test

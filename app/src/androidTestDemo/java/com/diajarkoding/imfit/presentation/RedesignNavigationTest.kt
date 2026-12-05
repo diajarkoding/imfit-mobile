@@ -285,6 +285,8 @@ class RedesignNavigationTest {
             rule.onNodeWithText(LocaleManager.getUpdatedContext(rule.activity).getString(R.string.routine_add_count, 1)).performClick()
             waitForText(text(R.string.workout_edit_title))
             rule.onAllNodesWithText(bench.name).assertCountEquals(1)
+            // Shorter screens (360dp class) do not compose the second row until it is scrolled into view.
+            rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(added.name))
             rule.onAllNodesWithText(added.name).assertCountEquals(1)
             screenshot("direct-add-editor")
             rule.onNodeWithText(text(R.string.action_save_changes)).performClick()

@@ -179,11 +179,7 @@ internal fun isIndonesianLocale(locale: Locale): Boolean =
     locale.language.equals("in", ignoreCase = true) || locale.language.equals("id", ignoreCase = true)
 
 internal fun formatHomeLastWorkoutDuration(log: WorkoutLog, locale: Locale): String {
-    val totalMinutes = if (log.measurementVersion == 3 && log.activeElapsedMs != null) {
-        (log.activeElapsedMs / 60_000L).toInt()
-    } else {
-        log.durationMinutes
-    }
+    val totalMinutes = log.trainingMinutes
     val hours = totalMinutes / 60
     val minutes = totalMinutes % 60
     return if (isIndonesianLocale(locale)) {

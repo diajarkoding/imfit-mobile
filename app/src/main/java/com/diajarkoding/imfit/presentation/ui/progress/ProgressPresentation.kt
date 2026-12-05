@@ -54,7 +54,7 @@ internal fun progressMetrics(
     return ProgressMetrics(
         month = month,
         monthlyVolume = volume,
-        monthlyMinutes = monthly.sumOf { it.durationMinutes },
+        monthlyMinutes = monthly.sumOf { it.trainingMinutes },
         monthlyWorkouts = monthly.size,
         monthlyCompletedSets = monthly.sumOf { log -> log.exerciseLogs.sumOf { exercise -> exercise.sets.count { it.isCompleted } } },
         monthlyHoldDurationSeconds = holdDuration,

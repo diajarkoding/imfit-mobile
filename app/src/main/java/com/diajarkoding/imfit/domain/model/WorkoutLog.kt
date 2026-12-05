@@ -27,6 +27,10 @@ data class WorkoutLog(
     val durationMinutes: Int
         get() = ((endTime - startTime) / 60000).toInt()
 
+    /** Waktu latihan: v3 memakai waktu aktif tanpa Pause; legacy memakai durasi gross `endTime - startTime`. */
+    val trainingMinutes: Int
+        get() = if (measurementVersion == 3 && activeElapsedMs != null) (activeElapsedMs / 60_000L).toInt() else durationMinutes
+
     val formattedDuration: String
         get() {
             val hours = durationMinutes / 60

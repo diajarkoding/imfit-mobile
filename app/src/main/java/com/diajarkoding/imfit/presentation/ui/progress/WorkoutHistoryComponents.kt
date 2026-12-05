@@ -415,7 +415,7 @@ internal fun WorkoutHistorySessionCard(
                             Text(
                                 text = stringResource(
                                     R.string.workout_history_duration_minutes_format,
-                                    workoutLog.durationMinutes
+                                    workoutLog.trainingMinutes
                                 ),
                                 color = colors.muted,
                                 style = MaterialTheme.typography.labelSmall,

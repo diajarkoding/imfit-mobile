@@ -39,7 +39,7 @@ internal fun workoutHistoryPresentation(
 }
 
 internal fun calculateWorkoutHistoryTotals(workouts: List<WorkoutLog>): WorkoutHistoryTotals {
-    val totalDuration = workouts.sumOf { it.durationMinutes }
+    val totalDuration = workouts.sumOf { it.trainingMinutes }
     // Gerakan = total exercise log entries across sessions (per design contract handoff 01)
     val totalExercises = workouts.sumOf { it.exerciseLogs.size }
     val totalSets = workouts.sumOf { log -> log.exerciseLogs.sumOf { it.completedSets } }

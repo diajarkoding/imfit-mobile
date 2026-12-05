@@ -80,7 +80,7 @@ class RedesignNavigationTest {
             rule.onAllNodesWithContentDescription(text(R.string.calendar_previous_year)).fetchSemanticsNodes().isNotEmpty()
         }
         val locale = LocaleManager.getUpdatedContext(rule.activity).resources.configuration.locales[0]
-        val displayedMonth = YearMonth.now().format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)).replaceFirstChar { it.uppercaseChar() }
+        val displayedMonth = YearMonth.now().format(DateTimeFormatter.ofPattern("MMMM yyyy", locale)).replaceFirstChar { it.uppercaseChar() }
         rule.onNodeWithText(displayedMonth).assertIsDisplayed()
         rule.onNodeWithContentDescription(text(R.string.action_back)).performClick()
         waitForText(text(R.string.nav_progress))

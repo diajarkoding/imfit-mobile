@@ -53,7 +53,7 @@ class ProgressOverviewTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val locale = context.resources.configuration.locales[0]
         val month = YearMonth.of(2026, 10)
-        val period = month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)).replaceFirstChar { it.uppercaseChar() }
+        val period = month.format(DateTimeFormatter.ofPattern("MMMM yyyy", locale)).replaceFirstChar { it.uppercaseChar() }
         rule.setContent {
             CompositionLocalProvider(LocalConfiguration provides context.resources.configuration,
                 LocalResources provides context.resources) {

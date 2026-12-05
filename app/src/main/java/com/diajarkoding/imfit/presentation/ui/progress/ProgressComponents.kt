@@ -75,7 +75,7 @@ internal fun ProgressProfileRow(state: ProgressState, onProfile: () -> Unit) {
 internal fun ProgressMetricOverview(metrics: ProgressMetrics) {
     val locale = LocalConfiguration.current.locales[0] ?: Locale.ROOT
     val number = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 }
-    val period = metrics.month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)).replaceFirstChar { it.uppercaseChar() }
+    val period = metrics.month.format(DateTimeFormatter.ofPattern("MMMM yyyy", locale)).replaceFirstChar { it.uppercaseChar() }
     val cards = listOf(
         Triple(
             if (metrics.monthlyVolume > 0) stringResource(R.string.redesign_kg, number.format(metrics.monthlyVolume))
@@ -141,7 +141,7 @@ internal fun ProgressMonthCalendar(
 ) {
     val colors = IMFITColors.training
     val locale = LocalConfiguration.current.locales[0] ?: Locale.ROOT
-    val monthLabel = month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)).replaceFirstChar { it.uppercaseChar() }
+    val monthLabel = month.format(DateTimeFormatter.ofPattern("MMMM yyyy", locale)).replaceFirstChar { it.uppercaseChar() }
     val calendarLabel = stringResource(R.string.calendar_view_yearly)
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(IMFITProgress.calendarRadius),
         color = colors.surface, border = BorderStroke(IMFITComponentSizes.border, colors.border)) {

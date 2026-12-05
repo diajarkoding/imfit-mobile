@@ -22,7 +22,7 @@
 
     <!-- Table Columns -->
     <string name="active_session_column_set">Set</string>
-    <string name="active_session_column_kg">kg</string>
+    <string name="active_session_column_kg">Weight (kg)</string>
     <string name="active_session_column_reps">Reps</string>
     <string name="active_session_column_done">Done</string>
 
@@ -55,4 +55,11 @@
     <string name="active_session_summary_reps">%1$s reps</string>
     <string name="active_session_summary_cardio">%1$s cardio</string>
     <string name="active_session_summary_isometric">%1$s isometric</string>
+    <string name="active_set_start_stopwatch">Start stopwatch</string>
+    <string name="active_set_pause_stopwatch">Pause stopwatch</string>
+    <string name="active_set_duration_seconds">Duration (seconds)</string>
+    <string name="active_set_duration_seconds_input">Duration in seconds</string>
+    <string name="active_set_distance_meters">Distance (meters)</string>
+    <string name="active_set_distance_meters_input">Distance in meters</string>
+    <string name="active_session_stats_empty">No sets completed yet. Statistics appear after you finish a set.</string>
 </resources>

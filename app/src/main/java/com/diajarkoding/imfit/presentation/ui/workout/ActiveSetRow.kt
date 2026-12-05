@@ -345,15 +345,15 @@ internal fun ActiveSetRow(
                         ) {
                             Icon(
                                 if (isStopwatchRunning) Symbols.Filled.Pause else Symbols.Filled.PlayArrow,
-                                contentDescription = if (isStopwatchRunning) "Pause Stopwatch" else "Start Stopwatch",
+                                contentDescription = stringResource(if (isStopwatchRunning) R.string.active_set_pause_stopwatch else R.string.active_set_start_stopwatch),
                                 tint = colors.primary
                             )
                         }
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (compact) Text("Durasi (detik)", color = colors.muted, style = MaterialTheme.typography.labelSmall)
+                        if (compact) Text(stringResource(R.string.active_set_duration_seconds), color = colors.muted, style = MaterialTheme.typography.labelSmall)
                         SetNumberInput(displayedDuration, updateDuration,
-                            "Durasi dalam detik", editable && !isStopwatchRunning, set.isCompleted, KeyboardType.Text)
+                            stringResource(R.string.active_set_duration_seconds_input), editable && !isStopwatchRunning, set.isCompleted, KeyboardType.Text)
                     }
                 }
                 // T40: only metrics the frozen exercise snapshot supports, in canonical order; all optional.
@@ -402,25 +402,25 @@ internal fun ActiveSetRow(
             TrackingType.DISTANCE_DURATION -> {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (compact) Text("Jarak (meter)", color = colors.muted, style = MaterialTheme.typography.labelSmall)
+                        if (compact) Text(stringResource(R.string.active_set_distance_meters), color = colors.muted, style = MaterialTheme.typography.labelSmall)
                         SetNumberInput(distanceText, { raw ->
                             if (raw.all(Char::isDigit) && (raw.isEmpty() || raw.toIntOrNull() != null)) {
                                 distanceText = raw
                                 onMeasurementUpdate(set.measurement.copy(distanceMeters = raw.toIntOrNull()?.takeIf { it > 0 }?.toDouble()))
                             }
-                        }, "Jarak dalam meter", editable, set.isCompleted, KeyboardType.Number)
+                        }, stringResource(R.string.active_set_distance_meters_input), editable, set.isCompleted, KeyboardType.Number)
                     }
                     if (editable && !isPaused) {
                         IconButton(onClick = onStopwatchToggle, modifier = Modifier.size(40.dp)) {
                             Icon(if (isStopwatchRunning) Symbols.Filled.Pause else Symbols.Filled.PlayArrow,
-                                contentDescription = if (isStopwatchRunning) "Pause Stopwatch" else "Start Stopwatch",
+                                contentDescription = stringResource(if (isStopwatchRunning) R.string.active_set_pause_stopwatch else R.string.active_set_start_stopwatch),
                                 tint = colors.primary)
                         }
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (compact) Text("Durasi (detik)", color = colors.muted, style = MaterialTheme.typography.labelSmall)
+                        if (compact) Text(stringResource(R.string.active_set_duration_seconds), color = colors.muted, style = MaterialTheme.typography.labelSmall)
                         SetNumberInput(displayedDuration, updateDuration,
-                            "Durasi dalam detik", editable && !isStopwatchRunning, set.isCompleted, KeyboardType.Text)
+                            stringResource(R.string.active_set_duration_seconds_input), editable && !isStopwatchRunning, set.isCompleted, KeyboardType.Text)
                         set.paceSecondsPerKilometer?.let { pace ->
                             Text(stringResource(R.string.active_set_pace, formatPace(pace, locale)),
                                 color = colors.muted, style = MaterialTheme.typography.labelSmall)

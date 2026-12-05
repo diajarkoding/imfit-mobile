@@ -18,9 +18,9 @@
     <string name="redesign_explore_subtitle">Jelajahi gerakan latihan untuk membangun rutinitas terbaik Anda.</string>
     <string name="redesign_search">Cari gerakan</string>
     <string name="redesign_categories">Kategori Otot</string>
-    <string name="redesign_explore">Jelajahi Latihan</string>
+    <string name="redesign_explore">Jelajahi Gerakan</string>
     <string name="redesign_no_results">Tidak ada gerakan yang cocok dengan pencarian.</string>
-    <string name="redesign_empty_catalog">Katalog lokal belum memiliki latihan.</string>
+    <string name="redesign_empty_catalog">Katalog lokal belum memiliki gerakan.</string>
     <string name="redesign_error">Tidak dapat memuat gerakan.</string>
     <string name="redesign_retry">Coba lagi</string>
     <string name="redesign_month_summary">RINGKASAN BULAN INI</string>

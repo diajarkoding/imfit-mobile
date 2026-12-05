@@ -22,8 +22,8 @@
 
     <!-- Table Columns -->
     <string name="active_session_column_set">Set</string>
-    <string name="active_session_column_kg">kg</string>
-    <string name="active_session_column_reps">Repetisi</string>
+    <string name="active_session_column_kg">Beban (kg)</string>
+    <string name="active_session_column_reps">Reps</string>
     <string name="active_session_column_done">Selesai</string>
 
     <!-- Cancel Dialog Messages -->
@@ -55,4 +55,11 @@
     <string name="active_session_summary_reps">%1$s reps</string>
     <string name="active_session_summary_cardio">%1$s kardio</string>
     <string name="active_session_summary_isometric">%1$s isometrik</string>
+    <string name="active_set_start_stopwatch">Mulai stopwatch</string>
+    <string name="active_set_pause_stopwatch">Jeda stopwatch</string>
+    <string name="active_set_duration_seconds">Durasi (detik)</string>
+    <string name="active_set_duration_seconds_input">Durasi dalam detik</string>
+    <string name="active_set_distance_meters">Jarak (meter)</string>
+    <string name="active_set_distance_meters_input">Jarak dalam meter</string>
+    <string name="active_session_stats_empty">Belum ada set selesai. Statistik muncul setelah kamu menyelesaikan set.</string>
 </resources>

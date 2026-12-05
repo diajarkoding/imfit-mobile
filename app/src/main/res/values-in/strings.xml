@@ -78,7 +78,7 @@
     <!-- Screen Descriptions -->
     <string name="desc_home_screen">Ini adalah Halaman Beranda (Dashboard).</string>
     <string name="desc_workout_screen">Ini adalah Halaman Latihan (Workout).</string>
-    <string name="desc_exercises_screen">Ini adalah Halaman Latihan Otot (Exercises).</string>
+    <string name="desc_exercises_screen">Ini adalah Halaman Gerakan (Exercises).</string>
     <string name="desc_progress_screen">Ini adalah Halaman Progres.</string>
     <string name="desc_profile_screen">Ini adalah Halaman Profil Pengguna.</string>
 
@@ -101,11 +101,11 @@
     <string name="workout_day_card_view_details">Lihat detail</string>
     <string name="workout_day_limit">Batas Hari • %d hari</string>
     <string name="workout_estimated_time">Estimasi %s</string>
-    <string name="workout_exercise_count">%d latihan</string>
-    <string name="workout_add_exercise">Tambah Latihan</string>
+    <string name="workout_exercise_count">%d gerakan</string>
+    <string name="workout_add_exercise">Tambah Gerakan</string>
     <string name="workout_add_exercise_desc">set x repetisi • interval</string>
     <string name="workout_more_options">Pilihan lain</string>
-    <string name="workout_edit_exercises">Ubah Latihan</string>
+    <string name="workout_edit_exercises">Ubah Gerakan</string>
     <string name="workout_copy_day">Salin Hari Ini</string>
     <string name="workout_delete_day">Hapus Hari Ini</string>
     <string name="workout_edit_day_title">Ubah Hari</string>
@@ -116,11 +116,11 @@
     <string name="workout_end">Akhiri Latihan</string>
 
     <!-- Exercises -->
-    <string name="add_exercises_title">Tambah Latihan</string>
-    <string name="search_exercise_hint">Cari nama latihan</string>
-    <string name="all_exercises">Semua Latihan</string>
+    <string name="add_exercises_title">Tambah Gerakan</string>
+    <string name="search_exercise_hint">Cari nama gerakan</string>
+    <string name="all_exercises">Semua Gerakan</string>
     <string name="sort_popular">Populer</string>
-    <string name="add_n_exercises">Tambah %d Latihan</string>
+    <string name="add_n_exercises">Tambah %d Gerakan</string>
 
     <!-- Home Screen -->
     <string name="home_greeting">Halo, %s!</string>
@@ -145,16 +145,16 @@
     <string name="history_workouts_completed">%d latihan selesai</string>
     <string name="history_duration">Durasi</string>
     <string name="history_volume">Volume</string>
-    <string name="history_exercises">Latihan</string>
+    <string name="history_exercises">Gerakan</string>
     <string name="history_sets">Set</string>
-    <string name="history_exercise_breakdown">Rincian Latihan</string>
+    <string name="history_exercise_breakdown">Rincian Gerakan</string>
     <string name="history_rest_day">Hari Istirahat</string>
     <string name="history_no_workouts">Tidak ada latihan tercatat pada hari ini</string>
 
     <!-- Workout Summary -->
     <string name="summary_title">Sesi selesai!</string>
     <string name="summary_great_job">Kerja bagus! Kamu luar biasa!</string>
-    <string name="summary_exercise_summary">Ringkasan Latihan</string>
+    <string name="summary_exercise_summary">Ringkasan Gerakan</string>
 
     <!-- Calendar -->
     <string name="calendar_yearly">Kalender Tahunan</string>
@@ -207,7 +207,7 @@
     <string name="home_create_workout_title">Tambah rutinitas</string>
     <string name="home_create_workout_message">Beri nama rutinitasmu. Tambahkan gerakan setelah dibuat.</string>
     <string name="home_workout_placeholder">Beri nama rutinitasmu</string>
-    <string name="home_exercises_count">%1$d latihan</string>
+    <string name="home_exercises_count">%1$d gerakan</string>
     <string name="home_minutes_estimate">~%1$d menit</string>
     <string name="desc_view_details">Lihat detail</string>
 
@@ -224,9 +224,9 @@
         <item quantity="other">%1$d set dikonfigurasi</item>
     </plurals>
     <string name="workout_label_sets">Set</string>
-    <string name="workout_label_reps">Repetisi</string>
+    <string name="workout_label_reps">Reps</string>
     <string name="workout_label_rest">Istirahat (detik)</string>
-    <string name="workout_label_rest_short">Jeda (dtk)</string>
+    <string name="workout_label_rest_short">Rest (s)</string>
 
     <!-- Active Workout -->
     <string name="active_workout_elapsed">%1$d menit berlalu</string>

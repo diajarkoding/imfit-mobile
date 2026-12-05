@@ -222,22 +222,22 @@ class ActiveSessionEditingTest {
             waitForText(text(R.string.action_start_workout))
             rule.onNodeWithText(text(R.string.action_start_workout)).performClick()
             rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(run.name))
-            rule.onAllNodesWithContentDescription("Durasi dalam detik").onFirst().performTextReplacement("01:30")
+            rule.onAllNodesWithContentDescription(rule.activity.getString(R.string.active_set_duration_seconds_input)).onFirst().performTextReplacement("01:30")
             androidx.test.espresso.Espresso.closeSoftKeyboard()
             rule.onNodeWithContentDescription(text(R.string.active_session_complete_set, run.name, 1)).performClick()
             waitForText(text(R.string.action_skip))
             rule.onNodeWithText(text(R.string.action_skip)).performClick()
             rule.waitUntil(5_000) { rule.onAllNodesWithText(text(R.string.action_skip)).fetchSemanticsNodes().isEmpty() }
             rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(bike.name))
-            rule.onNodeWithContentDescription("Jarak dalam meter").performTextClearance()
+            rule.onNodeWithContentDescription(rule.activity.getString(R.string.active_set_distance_meters_input)).performTextClearance()
             rule.onNodeWithContentDescription(text(R.string.active_session_complete_set, bike.name, 1)).assertIsNotEnabled()
             rule.waitUntil(5_000) {
                 runBlocking { repository.getActiveSession()?.exerciseLogs?.last()?.sets?.single()?.distanceMeters == null }
             }
             assertEquals(com.diajarkoding.imfit.domain.model.TrackingType.DISTANCE_DURATION,
                 runBlocking { repository.getActiveSession()?.exerciseLogs?.last()?.trackingType })
-            rule.onNodeWithContentDescription("Jarak dalam meter").performTextReplacement("5000")
-            rule.onAllNodesWithContentDescription("Durasi dalam detik").onLast().performTextReplacement("30:00")
+            rule.onNodeWithContentDescription(rule.activity.getString(R.string.active_set_distance_meters_input)).performTextReplacement("5000")
+            rule.onAllNodesWithContentDescription(rule.activity.getString(R.string.active_set_duration_seconds_input)).onLast().performTextReplacement("30:00")
             androidx.test.espresso.Espresso.closeSoftKeyboard()
             rule.onNodeWithContentDescription(text(R.string.active_session_complete_set, bike.name, 1)).performClick()
             waitForText(text(R.string.action_skip))

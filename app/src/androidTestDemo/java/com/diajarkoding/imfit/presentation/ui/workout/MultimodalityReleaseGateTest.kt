@@ -70,8 +70,8 @@ class MultimodalityReleaseGateTest {
             TrackingType.BODYWEIGHT_REPS to listOf("Exercise, set 1, reps" to "15"),
             TrackingType.ASSISTED_REPS to listOf("Assistance (kg)" to "25", "Exercise, set 1, reps" to "10"),
             TrackingType.REPS_ONLY to listOf("Exercise, set 1, reps" to "30"),
-            TrackingType.DURATION to listOf("Durasi dalam detik" to "45"),
-            TrackingType.DISTANCE_DURATION to listOf("Jarak dalam meter" to "5000", "Durasi dalam detik" to "1800")
+            TrackingType.DURATION to listOf("Duration in seconds" to "45"),
+            TrackingType.DISTANCE_DURATION to listOf("Distance in meters" to "5000", "Duration in seconds" to "1800")
         )
         inputs.forEach { (type, fields) ->
             rule.runOnIdle { set.value = WorkoutSet(1); mode.value = type }
@@ -123,14 +123,14 @@ class MultimodalityReleaseGateTest {
 
     @Test fun manualMinutesAndSecondsPersistAsNinetySeconds() {
         showSet()
-        rule.onNodeWithContentDescription("Durasi dalam detik").performTextReplacement("01:30")
+        rule.onNodeWithContentDescription("Duration in seconds").performTextReplacement("01:30")
         captureWorkoutEvidence("phase5-manual-mmss")
         rule.runOnIdle { assertEquals("01:30 must represent 90 seconds", 90, set.value.durationSeconds) }
     }
 
     @Test fun workoutPauseAndResumeNeverDiscardElapsedSetDuration() {
         showSet()
-        rule.onNodeWithContentDescription("Start Stopwatch").performClick()
+        rule.onNodeWithContentDescription("Start stopwatch").performClick()
         rule.waitUntil(8_000) { (set.value.durationSeconds ?: 0) >= 2 }
         var beforePause = 0
         rule.runOnIdle {
@@ -151,14 +151,14 @@ class MultimodalityReleaseGateTest {
 
     @Test fun completedSetStopsItsExecutionStopwatch() {
         showSet()
-        rule.onNodeWithContentDescription("Start Stopwatch").performClick()
+        rule.onNodeWithContentDescription("Start stopwatch").performClick()
         rule.waitUntil(8_000) { (set.value.durationSeconds ?: 0) >= 1 }
         rule.onNodeWithContentDescription("Complete Exercise, set 1").performClick()
         var finalSeconds = 0
         rule.runOnIdle { finalSeconds = set.value.durationSeconds!! }
         SystemClock.sleep(1_500)
         captureWorkoutEvidence("phase5-stopwatch-completed")
-        rule.onNodeWithContentDescription("Durasi dalam detik").assertTextEquals(finalSeconds.toString())
+        rule.onNodeWithContentDescription("Duration in seconds").assertTextEquals(finalSeconds.toString())
     }
 
 

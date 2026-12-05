@@ -39,8 +39,8 @@
     <string name="routine_result_count">%1$d ditampilkan</string>
     <string name="routine_selected">Dipilih</string>
     <string name="routine_reset">Reset</string>
-    <string name="routine_add_selected">Tambahkan gerakan</string>
-    <string name="routine_add_count">Tambahkan %1$d gerakan</string>
+    <string name="routine_add_selected">Tambah gerakan</string>
+    <string name="routine_add_count">Tambah %1$d Gerakan</string>
     <string name="routine_search_hint">Cari nama gerakan</string>
     <string name="routine_available_exercises">Gerakan Anda</string>
     <string name="routine_catalog_loading">Memuat gerakan…</string>
@@ -83,11 +83,11 @@
     <string name="routine_tracking_distance_duration">Jarak + waktu</string>
     <string name="routine_duration_seconds">Durasi (HH:MM:SS)</string>
     <string name="routine_distance_meters">Jarak (m, opsional)</string>
-    <string name="exercise_modality_strength">Strength</string>
-    <string name="exercise_modality_calisthenics">Calisthenics</string>
-    <string name="exercise_modality_isometric">Isometric</string>
-    <string name="exercise_modality_cardio">Cardio</string>
-    <string name="exercise_modality_conditioning">Conditioning</string>
+    <string name="exercise_modality_strength">Kekuatan</string>
+    <string name="exercise_modality_calisthenics">Kalistenik</string>
+    <string name="exercise_modality_isometric">Isometrik</string>
+    <string name="exercise_modality_cardio">Kardio</string>
+    <string name="exercise_modality_conditioning">Kondisioning</string>
     <string name="active_set_add_load">Tambah beban</string>
     <string name="active_set_additional_weight">Beban tambahan (+kg)</string>
     <string name="active_set_assistance_weight">Bantuan (kg)</string>

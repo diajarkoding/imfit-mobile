@@ -268,7 +268,7 @@ internal fun ActiveSessionOverview(
                         )
                     }
                 }
-                if (stats.isNotEmpty()) {
+                run {
                     Row(
                         modifier = Modifier
                             .heightIn(min = 48.dp)
@@ -312,10 +312,14 @@ internal fun ActiveSessionOverview(
                         .background(colors.primary)
                 )
             }
-            if (expanded && stats.isNotEmpty()) {
+            if (expanded) {
                 Column(Modifier.fillMaxWidth().testTag("active_session_stats_list")) {
                     HorizontalDivider(thickness = 1.dp, color = colors.border)
                     Spacer(Modifier.height(4.dp))
+                    if (stats.isEmpty()) {
+                        Text(stringResource(R.string.active_session_stats_empty), color = colors.muted,
+                            fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(vertical = 6.dp))
+                    }
                     stats.forEach { (label, value) ->
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
@@ -612,12 +616,12 @@ internal fun ActiveExerciseCard(
                         Text(text = stringResource(R.string.active_session_column_reps), color = colors.muted, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
                     }
                     TrackingType.DURATION -> {
-                        Text(text = if (exerciseLog.measurementVersion == 3) stringResource(R.string.active_duration_hms).uppercase() else "DURASI (S)", color = colors.muted, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                        Text(text = if (exerciseLog.measurementVersion == 3) stringResource(R.string.active_duration_hms).uppercase() else stringResource(R.string.active_set_duration_seconds).uppercase(), color = colors.muted, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
                     }
                     TrackingType.DISTANCE_DURATION -> {
-                        Text(text = "JARAK (M)", color = colors.muted, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                        Text(text = stringResource(R.string.active_set_distance_meters).uppercase(), color = colors.muted, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
                         Spacer(Modifier.width(8.dp))
-                        Text(text = "DURASI (S)", color = colors.muted, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                        Text(text = stringResource(R.string.active_set_duration_seconds).uppercase(), color = colors.muted, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
                     }
                 }
                 Spacer(Modifier.width(4.dp))

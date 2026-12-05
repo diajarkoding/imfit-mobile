@@ -1073,8 +1073,8 @@ aplikasi fitness terdepan di Indonesia.
 ## 12. 🔗 Link Terkait
 
 - **[← Kembali ke README.md](./README.md)** - Dokumentasi utama
-- **[Backend Planning](./planning_db.md)** - Perencanaan backend
-- **[Database Schema](./schema_db.md)** - Schema database lengkap
+- **[Backend Planning](../../imfit-supabase/docs/planning_db.md)** - Perencanaan backend
+- **[Database Schema](../../imfit-supabase/docs/schema_db.md)** - Schema database lengkap
 
 ---
 

@@ -2,35 +2,7 @@
 
 ## Phase 1 — Database & Backend Contract v3
 
-- [x] T01 — Rekonsiliasi database. Bandingkan schema Supabase live, SQL migrations repository, RPC
-  aktif, dan Room v9. Identifikasi perubahan yang belum diterapkan serta siapkan backup SQL sebelum
-  DDL.
-- [x] T02 — Migrasi katalog exercise. Tambahkan `tracking_profile` dan `supported_metrics` pada tabel
-  katalog existing. Buat validasi profil, capability, dan format tracking berdasarkan kategori.
-- [x] T03 — Backfill metadata katalog. Petakan setiap exercise Cardio ke `duration_only`,
-  `distance_activity`, atau `equipment_metrics` beserta subset metrik yang sesuai. Petakan
-  `CALISTHENICS` ke Strength untuk kontrak baru tanpa mengubah snapshot historis.
-- [x] T04 — Migrasi routine target. Tambahkan `set_targets JSONB` dan versi kontrak pada
-  `template_exercises`. Setiap baris memiliki `row_id`, `set_number`, `weight`, `reps`,
-  `duration_seconds`, `rest_seconds`.
-- [x] T05 — Validasi target SQL. Terapkan batas 1–20 baris, ID unik, nomor berurutan, format field,
-  nilai numerik, dan rest 0–600. Pastikan `sets` selalu diturunkan dari panjang array.
-- [x] T06 — Migrasi workout results. Ubah `weight`/`reps` agar nullable. Tambahkan `target_row_id`,
-  `calories_kcal`, `speed_kph`, `lap_reps`, `incline_percent`, serta presisi jarak sesuai kontrak
-  v3.
-- [x] T07 — Upgrade `save_template_revision`. Simpan seluruh target array secara atomik. Pertahankan
-  ownership, CAS revision, receipt, dan replay idempotent. Tolak scalar write lama pada routine v3.
-- [x] T08 — Upgrade RPC active session. Perluas `create_active_session`, `update_active_session`, dan
-  `terminal_session` untuk membaca snapshot v3, target association, hasil nullable, dan optional
-  metrics.
-- [x] T09 — Upgrade `persist_local_workout_aggregate`. Validasi measurement v3, metadata snapshot, ID
-  set, capability, dan hasil per set. Pertahankan receipt berbasis workout ID serta penolakan
-  payload replay berbeda.
-- [x] T10 — Upgrade RPC read-back. Sesuaikan `get_exercise_prefill`, `get_workout_detail`, dan
-  `get_progress_summary` agar mempertahankan target individual, durasi, jarak, dan semantik versi.
-- [x] T11 — **DEPLOYED / G03–G04 PASS.** Terapkan migrasi backend. Dua belas SQL migration diterapkan
-  berurutan setelah full backup live, restore terisolasi, validasi dependensi, dan rehearsal.
-  Reader v1/v2/v3 lulus smoke live; writer Android v3 tetap belum diaktifkan. Bukti: PLAN §14.
+> **Dipindahkan ke repo backend.** Task T01–T11 dan keterangan fase (seluruhnya backend) — lihat `imfit-supabase/docs/plans/ARCHITECTURAL_EXERCISES_BACKEND.md` (repo `imfit-supabase`).
 
 ## Phase 2 — Android Domain, Room & Serialization
 T12–T18 **selesai diimplementasikan dan terverifikasi** (2026-11-07). Database lokal kini Room v10; writer sesi v3 belum diaktifkan (writer lokal tetap v2; writer rutin v3 hanya menerima perintah v3 eksplisit).
@@ -116,7 +88,7 @@ Target: Active Workout memakai Room sebagai sumber utama, tetap berjalan tanpa i
 - [x] T36 — Batch aggregate sync, bukan upload per set. **Setelah T37**; jangan kirim `rest_outcome`/durasi sesi sebelum backend deployed (`SyncManager`, `SyncWorker`, `WorkoutAggregatePayloadCodec`). Tidak ada request saat tick/input/Pause/Resume/Complete. Setelah Finish bangun satu payload aggregate dari data committed lewat RPC existing `persist_local_workout_aggregate`; payload immutable; retry memakai payload/workout ID/request identity yang sama; `SYNCED` hanya setelah ack valid; kegagalan jaringan mempertahankan data lokal.
   - *Progress 2026-11-08:* jalur existing `SyncManager.syncWorkoutAggregate` sudah memenuhi kontrak (satu RPC `persist_local_workout_aggregate` per workout, tanpa upload per set/tick, `SYNCED` hanya setelah ack lewat `markAsSyncedIfUnchanged`, `SYNC_FAILED` pada penolakan server dengan data lokal utuh); `WorkoutAggregatePayloadCodec` mengirim outcome + durasi hanya untuk v3 (T37) dan test memastikan payload identik saat retry. **Sisa:** belum ada test `SyncManager` (tidak ada seam fake untuk `SupabaseClient`) dan belum ada bukti E2E terhadap backend live; tidak dicentang.
 - [x] T37 — Kontrak backend & Room untuk rest aktual. **Dikerjakan sebelum T35/T36.** `active_elapsed_ms` = waktu sesi tanpa pause termasuk rest (bukan durasi set). Tambah outcome rest (`rest_elapsed_ms`, `rest_end_reason`) dan durasi sesi (`paused_elapsed_ms`, `active_elapsed_ms`) pada **tabel existing** lewat migrasi additive (Room v10 → v11; migration SQL baru; tanpa tabel/service baru). Perluas validator `persist_local_workout_aggregate` (tolak set ID tak dikenal, durasi negatif, asosiasi tidak valid, pasangan field tidak lengkap), pertahankan outcome di `get_workout_detail` dan read-back; payload v1/v2/v3 lama dan receipt terbit tidak berubah (replay immutable). Round-trip Room → Backend → Room tanpa mengubah arti `rest_seconds`. Wajib backup + rehearsal terisolasi sebelum deploy (pola G03/G04).
-  - *Progress 2026-11-08:* **kode selesai; backend DEPLOYED live 2026-11-08 (PLAN §17.13: backup + restore PASSED, rehearsal PASS, ledger 32, baris/receipt tidak berubah).** Room v11 (`MIGRATION_10_11`, `11.json`), entity/DTO/importer/codec, dan migrasi SQL `20261108000100_rest_outcome_contract.sql` + test `supabase/tests/rest_outcome_contract.sql` (PASS pada restore backup 2026-11-06 + migrasi T11 + T37; row count dan hash receipt tidak berubah). Wire final flat: `rest_elapsed_ms`/`rest_end_reason` per set, `paused_elapsed_ms`/`active_elapsed_ms` per workout (PLAN §17.11). **Sisa:** hanya bukti end-to-end Android → backend live (T36/Phase C); belum dicentang sampai itu ada.
+  - *Progress 2026-11-08:* **kode selesai; backend DEPLOYED live 2026-11-08 (imfit-supabase PLAN backend §17.13: backup + restore PASSED, rehearsal PASS, ledger 32, baris/receipt tidak berubah).** Room v11 (`MIGRATION_10_11`, `11.json`), entity/DTO/importer/codec, dan migrasi SQL `20261108000100_rest_outcome_contract.sql` + test `supabase/tests/rest_outcome_contract.sql` (PASS pada restore backup 2026-11-06 + migrasi T11 + T37; row count dan hash receipt tidak berubah). Wire final flat: `rest_elapsed_ms`/`rest_end_reason` per set, `paused_elapsed_ms`/`active_elapsed_ms` per workout (PLAN §17.11). **Sisa:** hanya bukti end-to-end Android → backend live (T36/Phase C); belum dicentang sampai itu ada.
   - *E2E 2026-11-08 (T35–T37 dicentang atas bukti ini):* `RestOutcomeEndToEndTest` (production flavor, emulator, akun uji, backend live) lulus: routine v3 → start → timer eksekusi → Complete → outcome rest SKIPPED → Pause/Resume → Finish hanya ke Room (server belum menerima apa pun) → satu upload aggregate → server menyimpan outcome + durasi, snapshot target rest tetap 90/0/60 → retry payload identik menghasilkan receipt identik → hapus lokal + hydrate ulang: outcome dan durasi kembali sama. Batas yang jujur: "offline" dibuktikan dengan tidak adanya data di server sebelum sync, bukan dengan mematikan jaringan emulator; revisi routine belum punya kolom Room/server; `SyncManager` belum punya unit test sendiri.
 - [ ] T38 — Statistik dan UI dari completed data. Active statistics hanya dari completed; reps/volume/durasi/jarak dari hasil aktual; countdown dan draft tidak masuk statistik; Undo langsung mengeluarkan kontribusi; bedakan durasi sesi gross, waktu aktif tanpa pause, dan durasi exercise; Home, Summary, History, Progress memakai completed + versi snapshot yang benar.
 
@@ -151,11 +123,7 @@ Item di bawah berasal dari T27–T29 dan T36 revisi sebelumnya; tetap wajib dan 
 Batas implementasi: gunakan repository, Room, RPC, draft, sync, timer, dan komponen UI existing. Tidak membuat tabel, service, workflow, atau layer baru; rest aktual dan durasi sesi ditambahkan sebagai **kolom additive pada tabel existing**.
 
 
-## Deployment gates — berjalan paralel
+## Deployment gates
 
-- [x] G01 — Rekonsiliasi `20261101000300` dan `20261102144339`; preflight pristine live PASS sebelum deployment. Keduanya benar-benar diterapkan pada T11, bukan repair ledger; baseline 19 migration dipertahankan.
-- [x] G02 — Hilangkan fallback katalog pada read/import/finalization snapshot legacy. Migration sudah deployed; regresi terisolasi dan smoke snapshot/receipt legacy live PASS.
-- [x] G03 — **PASS:** full logical backup live `backup-20261106T131705Z`, SHA256 dan restore fidelity tersedia di luar Git. Seluruh 1.704 manifest record, 54 tabel data, 4 sequence, schema/owner/grant/RLS cocok; batas role passwords/Storage bytes dicatat di PLAN §14.
-- [x] G04 — **DEPLOYED / PASS:** 12 migration committed atomik per file bersama ledger, total ledger 31 hingga `20261106000800`. Smoke authenticated SQL reader v1/v2/v3 live PASS, 9 tabel existing tetap identik, route HTTP PostgREST ter-resolve dan menolak anon. Android writer v3 tidak diaktifkan.
+> **Dipindahkan ke repo backend.** G01–G04 (rekonsiliasi, backup, dan deployment live) — lihat `imfit-supabase/docs/plans/ARCHITECTURAL_EXERCISES_BACKEND.md` (repo `imfit-supabase`).
 
-Kontrak revisi T26–T38 (v1.5): [PLAN §17](PLAN_ARCHITECTURAL_EXERCISES_REFACTOR.md#17-revisi-v15--active-session-semi-offline-timer-monotonic-dan-batch-sync). Bukti T01–T03: [PLAN §11](PLAN_ARCHITECTURAL_EXERCISES_REFACTOR.md#11-implementasi-t01t03--2026-11-06). Bukti T04–T07: [PLAN §12](PLAN_ARCHITECTURAL_EXERCISES_REFACTOR.md#12-implementasi-t04t07-dan-deployment-gates--2026-11-06). Bukti T08–T10 terisolasi: [PLAN §13](PLAN_ARCHITECTURAL_EXERCISES_REFACTOR.md#13-implementasi-t08t10-dan-status-gate--2026-11-06). Bukti deployment T11 dan status gate terkini: [PLAN §14](PLAN_ARCHITECTURAL_EXERCISES_REFACTOR.md#14-deployment-t11-dan-penutupan-g03g04--2026-11-06). Kelulusan backend bukan aktivasi atau pengujian Android v3.

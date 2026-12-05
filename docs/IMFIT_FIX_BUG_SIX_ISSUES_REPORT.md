@@ -53,7 +53,7 @@ Perbaikan awal pada baseline dipertahankan; perubahan fase ini belum di-commit/p
   produksi. Perubahan dashboard Supabase → mobile, retry jaringan nyata, RLS dan upload
   pada proyek Supabase yang digunakan pengguna masih perlu uji end-to-end terotorisasi.
 - Client template upload lama dipertahankan. Sesuai
-  `docs/backend/imfit-supabase-compose-integration.md`, jangan beralih diam-diam ke template
+  `docs/integration/supabase-android-integration.md`, jangan beralih diam-diam ke template
   RPC: identitas remote child dan pruning belum cocok. Template upload lama bukan transaksi
   remote tunggal. Workout upload tetap memakai aggregate RPC yang sudah ada.
 - Perubahan children dari backend harus mengikuti kontrak versi parent; client tidak

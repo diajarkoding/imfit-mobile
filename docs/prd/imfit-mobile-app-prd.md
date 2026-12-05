@@ -1,7 +1,7 @@
 # IMFIT Mobile App PRD v1.2.2 — Existing Implementation Baseline
 
 > Bahasa: Indonesia. Scope: aplikasi mobile existing saja. Bukan PRD backend baru.
-> File backend terpisah tetap berlaku: `docs/prd/imfit-backend-api-service.md` (status Proposed).
+> File backend terpisah tetap berlaku: `imfit-supabase/docs/prd/imfit-backend-api-service.md` (repo backend) (status Proposed).
 > Klaim teknis merujuk ke `path:line` pada commit baseline.
 
 **Metadata dokumen**
@@ -22,7 +22,7 @@
 Baseline produk IMFIT mobile. Dokumen ini **tidak menyatakan production readiness** — readiness butuh bukti pengujian (§6 hasil verifikasi, §9).
 
 ### 1.2 Scope sumber
-Perilaku user-facing di `app/src/main/java/com/diajarkoding/imfit`, termasuk source-set `demo`/`production`, `AndroidManifest.xml`, resources, dan `supabase/migrations/*.sql` yang relevan.
+Perilaku user-facing di `app/src/main/java/com/diajarkoding/imfit`, termasuk source-set `demo`/`production`, `AndroidManifest.xml`, resources, dan `imfit-supabase/supabase/migrations/*.sql` (repo backend terpisah) yang relevan.
 
 Out-of-scope (lihat §5.2): AI coach, social, Wear OS, web dashboard, export, manual backup, nutrisi.
 

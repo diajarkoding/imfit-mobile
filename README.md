@@ -21,8 +21,8 @@
 |---------|-----------|
 | **[README.md](./README.md)** | Dokumentasi utama aplikasi mobile (dokumen ini) |
 | **[FEATURE_ANALYSIS.md](./FEATURE_ANALYSIS.md)** | Analisis lengkap fitur, integrasi database, dan status development |
-| **[planning_db.md](./planning_db.md)** | Perencanaan Backend API & Development Roadmap |
-| **[schema_db.md](./schema_db.md)** | Database Schema & SQL Migration Scripts |
+| **[planning_db.md](../imfit-supabase/docs/planning_db.md)** | Perencanaan Backend (repo `imfit-supabase`) |
+| **[schema_db.md](../imfit-supabase/docs/schema_db.md)** | Database Schema & migration (repo `imfit-supabase`) |
 
 ---
 
@@ -919,6 +919,16 @@ Gunakan variant `productionDebug` saat ingin menguji integrasi Room dan Supabase
 .\gradlew.bat assembleProductionDebug
 ```
 
+### Backend (repo terpisah)
+
+Seluruh backend Supabase (migration, RLS, RPC, SQL test, skrip deploy) berada di repo `imfit-supabase` (sibling: `../imfit-supabase`). Repo ini hanya berisi integrasi klien. Untuk menjalankan E2E `androidTestProduction` terhadap Supabase lokal:
+
+```bash
+cd ../imfit-supabase && npm install && npx supabase start && npx supabase db reset
+```
+
+Isi `SUPABASE_URL` dan `SUPABASE_ANON_KEY` di `local.properties`. Dokumentasi integrasi sisi Android: [docs/integration/supabase-android-integration.md](docs/integration/supabase-android-integration.md).
+
 ### Production Data Safety
 
 Data workout production menggunakan Room sebagai single source of truth. Penyelesaian workout, exercise logs, sets, dan penghapusan active session dilakukan dalam satu transaksi lokal. Perubahan kemudian disinkronkan secara durable melalui WorkManager ketika jaringan tersedia.
@@ -1167,8 +1177,8 @@ release {
 Untuk informasi lebih detail tentang implementasi, lihat dokumentasi berikut:
 
 - **[Feature Analysis](./FEATURE_ANALYSIS.md)** - Analisis lengkap semua fitur, status development, dan integrasi database
-- **[Backend API Planning](./planning_db.md)** - Arsitektur backend, API endpoints, authentication, dan roadmap implementasi
-- **[Database Schema](./schema_db.md)** - ERD, definisi tabel, migrations, dan stored procedures
+- **[Backend API Planning](../imfit-supabase/docs/planning_db.md)** - Arsitektur backend, API endpoints, authentication, dan roadmap implementasi
+- **[Database Schema](../imfit-supabase/docs/schema_db.md)** - ERD, definisi tabel, migrations, dan stored procedures
 
 ---
 

@@ -203,7 +203,7 @@ class RestOutcomeEndToEndTest {
             } finally {
                 withContext(NonCancellable) {
                     withTimeout(30_000) {
-                        ActiveSessionV3Gate.enabled = false
+                        ActiveSessionV3Gate.enabled = true
                         if (workouts.getActiveSessionForTimer() != null) workouts.cancelWorkout()
                         if (!routineDeleted) {
                             routines.getRoutineById(routine.id).getOrNull()?.let {

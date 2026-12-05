@@ -37,7 +37,7 @@ class ActiveSessionSemiOfflineTest {
             .allowMainThreadQueries().build()
         repository = newRepository()
     }
-    @After fun tearDown() { ActiveSessionV3Gate.enabled = false; database.close() }
+    @After fun tearDown() { ActiveSessionV3Gate.enabled = true; database.close() }
 
     private val plank = Exercise("plank", "Plank", MuscleCategory.CORE, "d",
         defaultTrackingType = TrackingType.DURATION, modality = ExerciseModality.ISOMETRIC)
@@ -72,8 +72,10 @@ class ActiveSessionSemiOfflineTest {
 
     @Test fun v3RoutineIsRejectedWhileTheGateIsOff() = runBlocking {
         ActiveSessionV3Gate.enabled = false
-        try { repository.startWorkout(routine()); fail("gate must reject v3") } catch (_: IllegalArgumentException) {}
-        assertNull(repository.getActiveSessionForTimer())
+        try {
+            try { repository.startWorkout(routine()); fail("gate must reject v3") } catch (_: IllegalArgumentException) {}
+            assertNull(repository.getActiveSessionForTimer())
+        } finally { ActiveSessionV3Gate.enabled = true }
     }
 
     @Test fun completionAndPendingRestTriggerCommitTogetherAndSurviveColdRecovery() = runBlocking {

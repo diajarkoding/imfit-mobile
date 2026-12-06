@@ -52,7 +52,7 @@ import com.diajarkoding.imfit.presentation.components.common.Symbols
 import com.diajarkoding.imfit.presentation.components.common.Timer
 import com.diajarkoding.imfit.presentation.ui.workout.WorkoutMeasurementMetrics
 import com.diajarkoding.imfit.presentation.ui.workout.workoutSetMeasurementText
-import com.diajarkoding.imfit.presentation.ui.workout.formatSummaryVolume
+import com.diajarkoding.imfit.presentation.ui.workout.exerciseHeaderMetricText
 import com.diajarkoding.imfit.theme.IMFITColors
 import com.diajarkoding.imfit.theme.IMFITSpacing
 import com.diajarkoding.imfit.theme.IMFITTypography
@@ -600,13 +600,7 @@ internal fun WorkoutHistoryExerciseRow(
                     fontWeight = FontWeight.Medium
                 )
             }
-            val exerciseMetricText = when (exerciseLog.trackingType) {
-                TrackingType.WEIGHT_REPS -> formatSummaryVolume(exerciseLog.totalVolume, locale)
-                TrackingType.BODYWEIGHT_REPS -> if (exerciseLog.additionalVolume > 0f) "+${formatSummaryVolume(exerciseLog.additionalVolume, locale)}" else "${exerciseLog.totalReps} reps"
-                TrackingType.ASSISTED_REPS, TrackingType.REPS_ONLY -> "${exerciseLog.totalReps} reps"
-                TrackingType.DURATION -> "${exerciseLog.totalDurationSeconds}s"
-                TrackingType.DISTANCE_DURATION -> if ((exerciseLog.totalDistanceMeters ?: 0.0) > 0) "${String.format(locale, "%.2f km", (exerciseLog.totalDistanceMeters ?: 0.0) / 1000.0)} · ${exerciseLog.totalDurationSeconds}s" else "${exerciseLog.totalDurationSeconds}s"
-            }
+            val exerciseMetricText = exerciseHeaderMetricText(exerciseLog, locale)
             Text(
                 text = exerciseMetricText,
                 color = colors.muted,

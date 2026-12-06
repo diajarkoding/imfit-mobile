@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="summary_metric_calories">%1$s kcal</string>
+    <string name="summary_metric_speed">%1$s km/h</string>
+    <string name="summary_metric_incline">Incline %1$s%%</string>
+    <string name="summary_metric_laps">%1$d laps</string>
+    <string name="summary_metric_distance">%1$s km</string>
+    <string name="dialog_remove_exercise_session_message">Remove %1$s from this session?</string>
+    <string name="register_success_message">Your account is ready. Let\'s start your first workout.</string>
+    <string name="register_success_continue">Start</string>
+</resources>

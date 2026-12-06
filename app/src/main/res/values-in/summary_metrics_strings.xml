@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="summary_metric_calories">%1$s kkal</string>
+    <string name="summary_metric_speed">%1$s km/jam</string>
+    <string name="summary_metric_incline">Incline %1$s%%</string>
+    <string name="summary_metric_laps">%1$d lap</string>
+    <string name="summary_metric_distance">%1$s km</string>
+    <string name="dialog_remove_exercise_session_message">Hapus %1$s dari sesi ini?</string>
+    <string name="register_success_message">Akunmu siap. Ayo mulai latihan pertamamu.</string>
+    <string name="register_success_continue">Mulai</string>
+</resources>

@@ -236,13 +236,7 @@ internal fun WorkoutSummaryExerciseCard(
                     fontSize = 12.sp,
                     modifier = Modifier.weight(1f)
                 )
-                val headerMetricText = when (exerciseLog.trackingType) {
-                    TrackingType.WEIGHT_REPS -> formatSummaryVolume(exerciseLog.totalVolume, locale)
-                    TrackingType.BODYWEIGHT_REPS -> if (exerciseLog.additionalVolume > 0f) "+${formatSummaryVolume(exerciseLog.additionalVolume, locale)}" else "${exerciseLog.totalReps} reps"
-                    TrackingType.ASSISTED_REPS, TrackingType.REPS_ONLY -> "${exerciseLog.totalReps} reps"
-                    TrackingType.DURATION -> "${exerciseLog.totalDurationSeconds}s"
-                    TrackingType.DISTANCE_DURATION -> if ((exerciseLog.totalDistanceMeters ?: 0.0) > 0) "${String.format(locale, "%.2f km", (exerciseLog.totalDistanceMeters ?: 0.0) / 1000.0)} · ${exerciseLog.totalDurationSeconds}s" else "${exerciseLog.totalDurationSeconds}s"
-                }
+                val headerMetricText = exerciseHeaderMetricText(exerciseLog, locale)
                 Text(
                     text = headerMetricText,
                     color = colors.muted,
@@ -409,9 +403,11 @@ internal fun workoutSetMeasurementText(type: TrackingType, set: WorkoutSet, loca
     } else "${set.reps} reps"
     TrackingType.ASSISTED_REPS -> "${set.reps} reps · ${stringResource(R.string.active_set_assistance_weight)} ${set.assistanceWeight?.let { formatSetWeight(it.toDouble(), locale) } ?: "—"}"
     TrackingType.REPS_ONLY -> "${set.reps} reps"
-    TrackingType.DURATION -> set.durationSeconds?.takeIf { it > 0 }?.let { "$it s" } ?: "—"
+    TrackingType.DURATION -> (listOfNotNull(set.durationSeconds?.takeIf { it > 0 }?.let(::formatClock)) + cardioSetMetricParts(set, locale))
+        .joinToString(" · ").ifEmpty { "—" }
     TrackingType.DISTANCE_DURATION -> {
         val pace = set.paceSecondsPerKilometer?.let { stringResource(R.string.active_set_pace, formatPace(it, locale)) }
+        val metricParts = cardioSetMetricParts(set, locale, includeDistance = false)
         buildString {
             set.distanceMeters?.takeIf { it > 0 }?.let { append(String.format(locale, "%.2f km", it / 1000.0)) }
             set.durationSeconds?.takeIf { it > 0 }?.let {
@@ -419,6 +415,7 @@ internal fun workoutSetMeasurementText(type: TrackingType, set: WorkoutSet, loca
                 append(String.format(locale, "%d:%02d", it / 60, it % 60))
             }
             if (pace != null) { if (isNotEmpty()) append(" · "); append(pace) }
+            metricParts.forEach { if (isNotEmpty()) append(" · "); append(it) }
             if (isEmpty()) append("—")
         }
     }

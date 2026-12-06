@@ -18,11 +18,11 @@ Home dapat membuat template kosong lewat dialog. `CreateTemplateScreen` juga men
 **Entry point**: dialog `HomeScreen`; `CreateTemplateScreen` tidak memiliki `NavKey`/call site.
 ```mermaid
 flowchart TD
- A[Home dialog] --> B[createWorkout] --> C[WorkoutDetail]
+ A[Home dialog] --> B[createWorkout draft] --> P[Exercise picker] --> S[SetupRoutine] --> C[WorkoutDetail]
 ```
 1. Isi nama tidak blank di Home.
 2. `HomeViewModel.createWorkout` menyimpan template tanpa exercise.
-3. ID baru membuka detail.
+3. ID baru membuka pemilih gerakan (draft-first); konfirmasi → setup → detail. Back dari pemilih → detail kosong (keputusan F-04, 2026-12-06).
 ## 3. UI/UX dan Interaksi
 |Screen / Composable|Perilaku aktual|Evidence|
 |---|---|---|

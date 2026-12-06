@@ -52,7 +52,7 @@ flowchart TD
 ## 7. Testing dan Manual QA
 **Existing Tests**: Room test create-then-edit pending CREATE; tidak ada UI/VM test.
 ### Manual QA Checklist
-- [ ] Tambah duplicate dan hapus exercise dengan konfirmasi.
+- [ ] Tambah duplicate. Hapus exercise sudah memakai dialog konfirmasi (F-07, 2026-12-06; edit rutinitas dan sesi aktif).
 - [ ] Ubah semua parameter set dan simpan nama blank/valid.
 - [ ] Cek blokir perubahan saat sesi aktif dan delete sync.
 ## 8. Performance dan Reliability

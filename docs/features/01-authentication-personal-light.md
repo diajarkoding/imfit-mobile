@@ -58,7 +58,7 @@ flowchart TD
 ## 8. Performance dan Reliability
 | Area | Implementasi aktual / risiko | Evidence | Tindakan lanjut |
 | --- | --- | --- | --- |
-| Session | Registrasi mengharapkan user aktif sesudah `signUpWith` | `AuthRepositoryImpl.kt:60-70` | TODO/VERIFY konfigurasi email confirmation |
+| Session | Registrasi mengharapkan user aktif sesudah `signUpWith` | `AuthRepositoryImpl.kt:60-70` | Konfirmasi OFF → layar `RegisterSuccess` lalu Main; ON → `RegisterConfirmation` (F-05, 2026-12-06) |
 ## 9. Dependency, Risiko, dan TODO
 **Bergantung pada**: Hilt, Navigation 3, Supabase pada production.
 | Risiko / Pertanyaan / TODO | Evidence / Source | Status |

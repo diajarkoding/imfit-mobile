@@ -116,7 +116,7 @@ AI coach, social, Wear OS, web dashboard, export, manual backup, nutrisi, market
 `VERIFICATION_CASE`:
 - [ ] AC-AUTH-01 `[CURRENT]`: email invalid ditolak pre-network.
 - [ ] AC-AUTH-02 `[CURRENT]`: `Abc123!x` diterima, `abc12345` ditolak.
-- [ ] AC-AUTH-03 `[CURRENT]`: konfirmasi ON → `RegisterConfirmation`.
+- [ ] AC-AUTH-03 `[CURRENT]`: konfirmasi ON → `RegisterConfirmation` (cek email); konfirmasi OFF (sesi langsung aktif) → `RegisterSuccess` ("Akun berhasil dibuat" + tombol "Mulai") → `Main`. Keputusan QA 2026-12-06 (F-05).
 - [ ] AC-AUTH-04 `[CURRENT]`: login valid → `Main`.
 - [ ] AC-AUTH-05 `[CURRENT]`: logout hapus data lokal 1 transaksi + ke `Login`.
 - [ ] AC-AUTH-06 `[CURRENT]`: deep-link valid cold start → session valid + ke `Main`. Hasil: `NOT_TESTED`.
@@ -136,7 +136,7 @@ AI coach, social, Wear OS, web dashboard, export, manual backup, nutrisi, market
 Operasi: 7 fungsi CRUD (`WorkoutRepository.kt:11-17`). Alur `Main → WorkoutDetail → ExerciseSelection/EditWorkout` (`NavGraph.kt:136-177`).
 
 `CURRENT_BEHAVIOR` — dua entry point, aturan berbeda (temuan audit P1 terkonfirmasi):
-- Jalur A (Home "Add day" dialog, nama saja): memanggil `HomeViewModel.createWorkout(name)` → `createTemplate(userId, name, emptyList())` (`HomeViewModel.kt:111-132`, dialog `HomeScreen.kt:120-158`, navigasi ke detail `HomeScreen.kt:113-118`). **Template kosong DIIZINKAN di jalur ini.**
+- Jalur A (Home "Add day" dialog, nama saja): memanggil `HomeViewModel.createWorkout(name)` → `createTemplate(userId, name, emptyList())` (`HomeViewModel.kt:111-132`, dialog `HomeScreen.kt:120-158`, navigasi: alur draft-first dialog → picker gerakan → setup → detail; lihat keputusan F-04 di bawah). **Template kosong DIIZINKAN di jalur ini.**
 - Jalur B (`CreateTemplateScreen`): tombol disabled bila nama kosong atau exercise kosong (`CreateTemplateScreen.kt:184`); VM early-return (`CreateTemplateViewModel.kt:78-85`). **Template kosong DIBLOKIR di jalur ini.**
 - Repository mengizinkan kosong: hanya `requireDistinctExercises`, insert template tanpa syarat jumlah (`WorkoutRepositoryImpl.kt:134-170`, guard `isNotEmpty` hanya untuk child `170`).
 - Soft-delete via flag lokal.
@@ -147,7 +147,7 @@ Operasi: 7 fungsi CRUD (`WorkoutRepository.kt:11-17`). Alur `Main → WorkoutDet
 Keputusan, tanggal, dan pemilik keputusan wajib dicatat di baris ini saat ditetapkan.
 
 `VERIFICATION_CASE`:
-- [ ] AC-TMPL-01 `[CURRENT]`: Jalur A dengan nama valid → template kosong tersimpan + terbuka di detail.
+- [ ] AC-TMPL-01 `[CURRENT]`: Jalur A dengan nama valid → draft rutinitas dibuat dan pemilih gerakan terbuka langsung (alur draft-first, commit `8cdf2a0`); setelah konfirmasi → setup → detail. Back dari pemilih → detail kosong. Keputusan QA 2026-12-06 (F-04): alur picker dipertahankan, bukan detail kosong lebih dulu.
 - [ ] AC-TMPL-02 `[CURRENT]`: Jalur B tanpa nama/tanpa exercise → tidak tersimpan, tanpa crash.
 - [ ] AC-TMPL-03 `[CURRENT]`: edit nama/sets/reps/rest tersimpan.
 - [ ] AC-TMPL-04 `[CURRENT]`: hapus template tak hapus histori.
@@ -298,7 +298,7 @@ Offline tulis-lokal sukses; baca cache bila pernah sync. Finish atomik via trans
 
 ## Appendix A — Baseline Teknis
 
-Single-module `:app`, `com.diajarkoding.imfit` (`app/build.gradle.kts:20`). MVVM + Clean parsial tanpa `domain/usecase/`. Navigation3 (`NavGraph.kt:42,69-80`, helper `228-240`). Hilt; single-activity + nested 3 tab (`MainScreen.kt:61-170`). Coil3, DataStore, WM + service + alarm + receiver (`AndroidManifest.xml`). Room v6 8 entities/DAO + export (`IMFITDatabase.kt:26-39`), migrasi pause/rest (`62-76`). Supabase 3 migrasi; 9 tabel; RPC workout aktif + template tersedia; RLS; bucket avatars/exercises. Beda: tanpa tabel lokal kategori (enum), PK komposit vs UUID, epoch vs timestamptz, denormalisasi sets. 14 NavKey (`Routes.kt:6-46`) + tab internal (`MainScreen.kt:52-59`). Stack: AGP 9.1.1, Kotlin 2.2.10, Compose BOM 2026.08.00, Navigation3 1.1.6, Hilt 2.60.1, Room 2.8.4, DataStore 1.0.0, Coil 3.3.0, Supabase 3.0.3, Ktor 3.0.2, WM 2.11.2, Java 17.
+Single-module `:app`, `com.diajarkoding.imfit` (`app/build.gradle.kts:20`). MVVM + Clean parsial tanpa `domain/usecase/`. Navigation3 (`NavGraph.kt:42,69-80`, helper `228-240`). Hilt; single-activity + nested 3 tab (`MainScreen.kt:61-170`; keputusan QA 2026-12-06 F-08: tetap 3 tab Beranda/Gerakan/Progres, tanpa tab "Latihan"; login memakai label "Email" tanpa "Ingat saya" dan tanpa login username). Coil3, DataStore, WM + service + alarm + receiver (`AndroidManifest.xml`). Room v6 8 entities/DAO + export (`IMFITDatabase.kt:26-39`), migrasi pause/rest (`62-76`). Supabase 3 migrasi; 9 tabel; RPC workout aktif + template tersedia; RLS; bucket avatars/exercises. Beda: tanpa tabel lokal kategori (enum), PK komposit vs UUID, epoch vs timestamptz, denormalisasi sets. 14 NavKey (`Routes.kt:6-46`) + tab internal (`MainScreen.kt:52-59`). Stack: AGP 9.1.1, Kotlin 2.2.10, Compose BOM 2026.08.00, Navigation3 1.1.6, Hilt 2.60.1, Room 2.8.4, DataStore 1.0.0, Coil 3.3.0, Supabase 3.0.3, Ktor 3.0.2, WM 2.11.2, Java 17.
 
 ## Appendix B — Traceability FR→AC→Kode→Bukti (per ID individual)
 

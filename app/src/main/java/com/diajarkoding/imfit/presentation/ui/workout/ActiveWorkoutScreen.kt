@@ -50,7 +50,9 @@ import com.diajarkoding.imfit.domain.model.WorkoutSession
 import com.diajarkoding.imfit.domain.model.WorkoutSet
 import com.diajarkoding.imfit.presentation.components.common.Add
 import com.diajarkoding.imfit.presentation.components.common.RoutineButton
+import com.diajarkoding.imfit.presentation.components.common.RoutineDialog
 import com.diajarkoding.imfit.presentation.components.common.Symbols
+import com.diajarkoding.imfit.presentation.components.common.Delete
 import com.diajarkoding.imfit.theme.IMFITColors
 import com.diajarkoding.imfit.theme.IMFITSpacing
 import com.diajarkoding.imfit.theme.IMFITTheme
@@ -255,6 +257,20 @@ fun ActiveWorkoutScreen(
         )
     }
 
+    var pendingRemoveExerciseId by rememberSaveable { mutableStateOf<String?>(null) }
+    pendingRemoveExerciseId?.let { exerciseId ->
+        val name = state.session?.exerciseLogs?.firstOrNull { it.exercise.id == exerciseId }?.exercise?.name
+        if (name == null) pendingRemoveExerciseId = null else RoutineDialog(
+            title = stringResource(R.string.dialog_remove_exercise),
+            message = stringResource(R.string.dialog_remove_exercise_session_message, name),
+            icon = Symbols.Filled.Delete,
+            confirmText = stringResource(R.string.action_delete),
+            destructive = true,
+            onConfirm = { pendingRemoveExerciseId = null; viewModel.removeExercise(exerciseId) },
+            onDismiss = { pendingRemoveExerciseId = null }
+        )
+    }
+
     if (state.showCancelDialog) {
         CancelWorkoutDialog(
             completedSets = state.session?.totalCompletedSets ?: 0,
@@ -282,7 +298,7 @@ fun ActiveWorkoutScreen(
                 onAddExercises(session.id, session.exerciseLogs.map { it.exercise.id })
             }
         },
-        onRemoveExercise = { exerciseId -> viewModel.removeExercise(exerciseId) },
+        onRemoveExercise = { exerciseId -> pendingRemoveExerciseId = exerciseId },
         onSetMeasurementUpdate = { exerciseIndex, setIndex, measurement ->
             viewModel.updateSetMeasurement(exerciseIndex, setIndex, measurement)
         },

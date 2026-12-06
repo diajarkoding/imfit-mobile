@@ -77,6 +77,20 @@ fun EditWorkoutScreen(
         }
     }
 
+    var pendingRemoveIndex by rememberSaveable { mutableStateOf<Int?>(null) }
+    pendingRemoveIndex?.let { index ->
+        val name = state.exercises.getOrNull(index)?.name
+        if (name == null) pendingRemoveIndex = null else RoutineDialog(
+            title = stringResource(R.string.dialog_remove_exercise),
+            message = stringResource(R.string.dialog_remove_exercise_message, name),
+            icon = Symbols.Default.Delete,
+            confirmText = stringResource(R.string.action_delete),
+            destructive = true,
+            onConfirm = { pendingRemoveIndex = null; viewModel.removeExercise(index) },
+            onDismiss = { pendingRemoveIndex = null }
+        )
+    }
+
     if (showDiscard) {
         RoutineDialog(
             title = stringResource(R.string.routine_discard_title),
@@ -103,7 +117,7 @@ fun EditWorkoutScreen(
         state = state.copy(mode = mode),
         onBack = requestBack,
         onName = viewModel::updateWorkoutName,
-        onRemove = viewModel::removeExercise,
+        onRemove = { pendingRemoveIndex = it },
         onMoveUp = viewModel::moveExerciseUp,
         onMoveDown = viewModel::moveExerciseDown,
         onRawConfig = viewModel::updateRawConfig,

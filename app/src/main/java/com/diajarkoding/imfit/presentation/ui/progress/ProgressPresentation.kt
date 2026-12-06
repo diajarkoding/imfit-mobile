@@ -1,5 +1,6 @@
 package com.diajarkoding.imfit.presentation.ui.progress
 
+import com.diajarkoding.imfit.presentation.ui.workout.workoutMeasurements
 import com.diajarkoding.imfit.domain.model.ExerciseModality
 import com.diajarkoding.imfit.domain.model.WorkoutLog
 import java.time.Instant
@@ -42,13 +43,22 @@ internal fun progressMetrics(
         if (it.modality != ExerciseModality.ISOMETRIC && it.modality != ExerciseModality.CARDIO &&
             it.modality != ExerciseModality.CONDITIONING) it.totalDurationSeconds else 0
     }
+    // Log v3 menyimpan volume di set (totalVolume gerakan selalu 0); log legacy memakai total tersimpan.
+    fun WorkoutLog.isV3() = exerciseLogs.any { it.measurementVersion == 3 }
+    fun WorkoutLog.allVerified() = dataQuality == "VERIFIED" && exerciseLogs.all { it.metricQuality == "VERIFIED" }
     val volume = monthly.sumOf { log ->
-        if (log.dataQuality == "VERIFIED" && log.exerciseLogs.all { it.metricQuality == "VERIFIED" }) log.totalVolume.toDouble()
-        else log.exerciseLogs.filter { it.metricQuality == "VERIFIED" }.sumOf { it.totalVolume.toDouble() }
+        when {
+            log.isV3() -> workoutMeasurements(log.exerciseLogs, verifiedOnly = !log.allVerified()).externalVolume
+            log.allVerified() -> log.totalVolume.toDouble()
+            else -> log.exerciseLogs.filter { it.metricQuality == "VERIFIED" }.sumOf { it.totalVolume.toDouble() }
+        }
     }
     val addVol = monthly.sumOf { log ->
-        if (log.dataQuality == "VERIFIED" && log.exerciseLogs.all { it.metricQuality == "VERIFIED" }) log.additionalVolume.toDouble()
-        else log.exerciseLogs.filter { it.metricQuality == "VERIFIED" }.sumOf { it.additionalVolume.toDouble() }
+        when {
+            log.isV3() -> workoutMeasurements(log.exerciseLogs, verifiedOnly = !log.allVerified()).additionalVolume
+            log.allVerified() -> log.additionalVolume.toDouble()
+            else -> log.exerciseLogs.filter { it.metricQuality == "VERIFIED" }.sumOf { it.additionalVolume.toDouble() }
+        }
     }
 
     return ProgressMetrics(

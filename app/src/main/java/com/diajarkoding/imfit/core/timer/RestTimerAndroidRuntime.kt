@@ -135,7 +135,8 @@ class RestTimerAndroidRuntime @Inject constructor(
         try {
             val posted = if (rest != null) notifications.showRestTimerNotification(rest, currentSession.templateId)
             else notifications.showWorkoutNotification(currentSession.templateName, format(elapsed), currentSession.totalCompletedSets,
-                currentSession.totalSets, currentSession.totalVolume, currentSession.isPaused, currentSession.templateId)
+                currentSession.totalSets,
+                com.diajarkoding.imfit.presentation.ui.workout.workoutMeasurements(currentSession.exerciseLogs).externalVolume.toFloat(), currentSession.isPaused, currentSession.templateId)
             if (!posted) throw IllegalStateException("Workout notification post failed")
             lastRender = identity
             renderRetry.reset()

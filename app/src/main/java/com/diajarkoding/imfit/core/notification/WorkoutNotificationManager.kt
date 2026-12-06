@@ -22,6 +22,8 @@ import com.diajarkoding.imfit.core.timer.RestTimerTrace
      private val context: Context
  ) {
      private val notificationManager = NotificationManagerCompat.from(context)
+
+    private fun localizedContext(): Context = com.diajarkoding.imfit.theme.LocaleManager.localizedContext(context)
     
     // Store current template ID for navigation
     private var currentTemplateId: String? = null
@@ -103,12 +105,12 @@ import com.diajarkoding.imfit.core.timer.RestTimerTrace
         templateId?.let { currentTemplateId = it }
         
          val title = if (isPaused) {
-             context.getString(R.string.notification_workout_paused)
+             localizedContext().getString(R.string.notification_workout_paused)
          } else {
              workoutName
          }
          
-         val contentText = context.getString(
+         val contentText = localizedContext().getString(
              R.string.notification_workout_content,
              elapsedTime,
              completedSets,
@@ -129,12 +131,12 @@ import com.diajarkoding.imfit.core.timer.RestTimerTrace
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .addAction(
                 R.drawable.ic_stop,
-                context.getString(R.string.notification_stop),
+                localizedContext().getString(R.string.notification_stop),
                 createStopIntent()
             )
             .addAction(
                 if (isPaused) R.drawable.ic_play else R.drawable.ic_pause,
-                context.getString(if (isPaused) R.string.notification_resume else R.string.notification_pause),
+                localizedContext().getString(if (isPaused) R.string.notification_resume else R.string.notification_pause),
                 if (isPaused) createResumeIntent() else createPauseIntent()
             )
             .build()
@@ -155,8 +157,8 @@ import com.diajarkoding.imfit.core.timer.RestTimerTrace
            templateId: String? = null
       ): Notification {
           templateId?.let { currentTemplateId = it }
-          val title = context.getString(R.string.notification_rest_timer)
-          val contentText = context.getString(R.string.notification_resting_after, state.exerciseName)
+          val title = localizedContext().getString(R.string.notification_rest_timer)
+          val contentText = localizedContext().getString(R.string.notification_resting_after, state.exerciseName)
           val whenMs = System.currentTimeMillis() + (state.deadlineElapsedMs - SystemClock.elapsedRealtime()).coerceAtLeast(0)
          
         // Use same icon as workout notification to prevent flickering
@@ -180,13 +182,13 @@ import com.diajarkoding.imfit.core.timer.RestTimerTrace
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
              .addAction(
                  R.drawable.ic_skip,
-                 context.getString(R.string.notification_skip_rest),
+                 localizedContext().getString(R.string.notification_skip_rest),
                    createSkipRestIntent(state.timerId)
               )
-               .addAction(R.drawable.ic_timer, context.getString(R.string.rest_extend), createExtendIntent(state.timerId, state.generation))
+               .addAction(R.drawable.ic_timer, localizedContext().getString(R.string.rest_extend), createExtendIntent(state.timerId, state.generation))
              .addAction(
                  R.drawable.ic_stop,
-                 context.getString(R.string.notification_stop),
+                 localizedContext().getString(R.string.notification_stop),
                  createStopIntent()
              )
              .build()
@@ -259,7 +261,7 @@ import com.diajarkoding.imfit.core.timer.RestTimerTrace
               PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
           val notification = NotificationCompat.Builder(context, NotificationChannels.REST_FINISHED_CHANNEL_ID)
               .setSmallIcon(R.drawable.ic_timer)
-              .setContentTitle(context.getString(R.string.rest_finished))
+              .setContentTitle(localizedContext().getString(R.string.rest_finished))
               .setContentText(state.exerciseName)
                .setContentIntent(content)
                .addExtras(Bundle().apply {
@@ -271,7 +273,7 @@ import com.diajarkoding.imfit.core.timer.RestTimerTrace
               .setOngoing(false).setAutoCancel(false).setOnlyAlertOnce(true)
               .setDeleteIntent(dismiss).setCategory(NotificationCompat.CATEGORY_ALARM)
               .setPriority(NotificationCompat.PRIORITY_HIGH)
-              .addAction(R.drawable.ic_stop, context.getString(R.string.rest_stop_alert), stop)
+              .addAction(R.drawable.ic_stop, localizedContext().getString(R.string.rest_stop_alert), stop)
               .build()
            return try {
                val importance = if (Build.VERSION.SDK_INT >= 26) context.getSystemService(NotificationManager::class.java)

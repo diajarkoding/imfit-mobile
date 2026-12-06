@@ -37,6 +37,7 @@ object LocaleManager {
 
     fun init(context: Context) {
         currentLanguage = readLanguage(context)
+        languageLoaded = true
         updateLocale(context, currentLanguage)
     }
 
@@ -80,10 +81,25 @@ object LocaleManager {
     fun getUpdatedContext(context: Context): Context {
         val locale = createLocale(currentLanguage)
         Locale.setDefault(locale)
-        
-        val config = context.resources.configuration
+
+        val config = android.content.res.Configuration(context.resources.configuration)
         config.setLocale(locale)
-        
+
+        return context.createConfigurationContext(config)
+    }
+
+    @Volatile
+    private var languageLoaded = false
+
+    /** Context berbahasa pilihan pengguna untuk komponen non-Activity (notifikasi, servis). */
+    fun localizedContext(context: Context): Context {
+        if (!languageLoaded) {
+            currentLanguage = readLanguage(context)
+            languageLoaded = true
+        }
+        val locale = createLocale(currentLanguage)
+        val config = android.content.res.Configuration(context.resources.configuration)
+        config.setLocale(locale)
         return context.createConfigurationContext(config)
     }
     

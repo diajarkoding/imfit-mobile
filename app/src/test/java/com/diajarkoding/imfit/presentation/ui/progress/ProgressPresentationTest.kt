@@ -179,4 +179,15 @@ class ProgressPresentationTest {
         assertEquals(1, result.monthlyWorkouts)
         assertEquals(1, result.monthlyUnverifiedWorkouts)
     }
+
+    @Test fun v3LogsCountVolumeFromSetsEvenThoughStoredTotalIsZero() {
+        val zone = ZoneId.of("Asia/Jakarta")
+        val now = ZonedDateTime.of(2026, 12, 6, 12, 0, 0, 0, zone).toInstant()
+        val start = ZonedDateTime.of(2026, 12, 4, 8, 0, 0, 0, zone).toInstant()
+        val v3 = WorkoutLog(
+            start.toString(), "user", "workout", start.toEpochMilli(), start.toEpochMilli(), start.plusSeconds(3600).toEpochMilli(), 0f,
+            listOf(ExerciseLog(Exercise("ex", "Pulldown", MuscleCategory.BACK, ""),
+                listOf(WorkoutSet(1, 40.0, 10, true), WorkoutSet(2, 45.0, 8, true)), measurementVersion = 3)))
+        assertEquals(760.0, progressMetrics(listOf(v3), now, zone).monthlyVolume, 0.0)
+    }
 }

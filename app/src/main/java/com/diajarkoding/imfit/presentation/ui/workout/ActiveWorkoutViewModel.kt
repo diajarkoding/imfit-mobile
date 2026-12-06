@@ -272,7 +272,7 @@ class ActiveWorkoutViewModel @Inject constructor(
                             elapsedSeconds = elapsed,
                             completedSets = session.totalCompletedSets,
                             totalSets = session.totalSets,
-                            totalVolume = session.totalVolume,
+                            totalVolume = workoutMeasurements(session.exerciseLogs).externalVolume.toFloat(),
                             isPaused = _state.value.isPaused
                         )
                     )

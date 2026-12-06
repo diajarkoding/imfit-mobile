@@ -137,7 +137,7 @@ fun NavGraph(
             entry<Register> {
                 RegisterScreen(
                     onNavigateToLogin = { backStack.removeLastOrNull() },
-                    onAuthenticated = { backStack.resetTo(Main) },
+                    onAuthenticated = { backStack.resetTo(RegisterSuccess) },
                     onCheckEmail = { backStack.resetTo(RegisterConfirmation) },
                 )
             }
@@ -145,6 +145,13 @@ fun NavGraph(
             entry<RegisterConfirmation> {
                 RegisterConfirmationScreen(
                     onNavigateToLogin = { backStack.resetTo(Login) },
+                )
+            }
+
+            entry<RegisterSuccess> {
+                RegisterConfirmationScreen(
+                    onNavigateToLogin = { backStack.resetTo(Main) },
+                    emailConfirmationRequired = false,
                 )
             }
 

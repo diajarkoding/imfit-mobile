@@ -21,6 +21,9 @@ data object Register : NavKey
 data object RegisterConfirmation : NavKey
 
 @Serializable
+data object RegisterSuccess : NavKey
+
+@Serializable
 data object Main : NavKey
 
 @Serializable
@@ -70,6 +73,7 @@ val navKeySerializersModule = SerializersModule {
         subclass(Login::class)
         subclass(Register::class)
         subclass(RegisterConfirmation::class)
+        subclass(RegisterSuccess::class)
         subclass(Main::class)
         subclass(WorkoutDetail::class)
         subclass(EditWorkout::class)

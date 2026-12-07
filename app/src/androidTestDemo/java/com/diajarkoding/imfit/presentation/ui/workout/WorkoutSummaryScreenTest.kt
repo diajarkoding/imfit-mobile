@@ -16,6 +16,7 @@ import com.diajarkoding.imfit.domain.model.Exercise
 import com.diajarkoding.imfit.domain.model.ExerciseLog
 import com.diajarkoding.imfit.domain.model.MuscleCategory
 import com.diajarkoding.imfit.domain.model.WorkoutLog
+import com.diajarkoding.imfit.domain.model.WorkoutLogSyncStatus
 import com.diajarkoding.imfit.domain.model.WorkoutSet
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -31,7 +32,8 @@ class WorkoutSummaryScreenTest {
         val dark: Boolean = false,
         val indonesian: Boolean = true,
         val width: Int = 412,
-        val fontScale: Float = 1f
+        val fontScale: Float = 1f,
+        val syncStatus: WorkoutLogSyncStatus? = null
     )
 
     private val scene = mutableStateOf(Scene())
@@ -105,6 +107,28 @@ class WorkoutSummaryScreenTest {
     }
 
     @Test
+    fun syncStatusRowShowsPendingFailedAndSyncedTexts() {
+        show()
+        val cases = listOf(
+            Triple(WorkoutLogSyncStatus.PENDING, true, "Tersimpan di perangkat, diunggah saat online"),
+            Triple(WorkoutLogSyncStatus.FAILED, true, "Gagal diunggah, akan dicoba lagi otomatis"),
+            Triple(WorkoutLogSyncStatus.SYNCED, true, "Tersimpan di server"),
+            Triple(WorkoutLogSyncStatus.PENDING, false, "Saved on device, will upload when online"),
+            Triple(WorkoutLogSyncStatus.FAILED, false, "Upload failed, will retry automatically"),
+            Triple(WorkoutLogSyncStatus.SYNCED, false, "Saved to server")
+        )
+        for ((status, indonesian, text) in cases) {
+            rule.runOnIdle { scene.value = Scene(syncStatus = status, indonesian = indonesian) }
+            rule.waitForIdle()
+            rule.onNodeWithTag("workout_summary_sync_status").assertExists()
+            rule.onNodeWithText(text).assertExists()
+        }
+        rule.runOnIdle { scene.value = Scene(syncStatus = null) }
+        rule.waitForIdle()
+        rule.onNodeWithTag("workout_summary_sync_status").assertDoesNotExist()
+    }
+
+    @Test
     fun doneButtonTriggersHomeCallback() {
         show()
         homeCalls = 0
@@ -144,7 +168,8 @@ class WorkoutSummaryScreenTest {
                 width = current.width, fontScale = current.fontScale) {
                         WorkoutSummaryScreenContent(
                             presentation = current.presentation,
-                            onNavigateToHome = { homeCalls++ }
+                            onNavigateToHome = { homeCalls++ },
+                            syncStatus = current.syncStatus
                         )
             }
         }

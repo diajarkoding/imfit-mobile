@@ -13,4 +13,7 @@
         <item quantity="one">%1$d completed set</item>
         <item quantity="other">%1$d completed sets</item>
     </plurals>
+    <string name="summary_sync_pending">Saved on device, will upload when online</string>
+    <string name="summary_sync_failed">Upload failed, will retry automatically</string>
+    <string name="summary_sync_synced">Saved to server</string>
 </resources>

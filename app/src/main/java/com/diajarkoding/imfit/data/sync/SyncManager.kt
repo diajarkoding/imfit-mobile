@@ -82,9 +82,11 @@ class SyncManager @Inject constructor(
             }
         }
         
-        // Initial pending count update
+        // Keep pending count fresh whenever workout logs change locally
+        // (e.g. a session finished offline), not only after a successful sync.
         scope.launch {
-            updatePendingCount()
+            database.invalidationTracker.createFlow("workout_logs")
+                .collectLatest { updatePendingCount() }
         }
     }
     

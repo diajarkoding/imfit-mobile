@@ -3,10 +3,12 @@ package com.diajarkoding.imfit.domain.repository
 import com.diajarkoding.imfit.domain.model.SetMeasurement
 import com.diajarkoding.imfit.domain.model.HomeRemoteReadResult
 import com.diajarkoding.imfit.domain.model.WorkoutLog
+import com.diajarkoding.imfit.domain.model.WorkoutLogSyncStatus
 import com.diajarkoding.imfit.domain.model.WorkoutSession
 import com.diajarkoding.imfit.domain.model.WorkoutTemplate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 
 interface WorkoutRepository {
     suspend fun fetchRemoteLastWorkoutLog(userId: String): HomeRemoteReadResult<WorkoutLog?>
@@ -36,6 +38,9 @@ interface WorkoutRepository {
     suspend fun getWorkoutLogs(userId: String): List<WorkoutLog>
     suspend fun getWorkoutLogById(logId: String): WorkoutLog?
     fun observeWorkoutLog(logId: String): Flow<WorkoutLog?> = flow { emit(getWorkoutLogById(logId)) }
+
+    /** Observes whether a finished log has been uploaded to the server. */
+    fun observeWorkoutLogSyncStatus(logId: String): Flow<WorkoutLogSyncStatus> = flowOf(WorkoutLogSyncStatus.SYNCED)
     suspend fun getLastWorkoutLog(userId: String): WorkoutLog?
     
     /** Unknown provenance or changed targets means defaults, not guessed history. */

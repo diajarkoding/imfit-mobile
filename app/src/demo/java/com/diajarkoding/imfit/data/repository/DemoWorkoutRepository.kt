@@ -33,6 +33,9 @@ class DemoWorkoutRepository @Inject constructor(
     private val cleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     override fun observeWorkoutLogs(userId: String) = historyRevision.map { getWorkoutLogs(userId) }.distinctUntilChanged()
     override fun observeLastWorkoutLog(userId: String) = historyRevision.map { getLastWorkoutLog(userId) }.distinctUntilChanged()
+    override fun observeWorkoutLogSyncStatus(logId: String) =
+        kotlinx.coroutines.flow.flowOf(com.diajarkoding.imfit.domain.model.WorkoutLogSyncStatus.SYNCED)
+
     override fun observeWorkoutLog(logId: String) = historyRevision.map { getWorkoutLogById(logId) }.distinctUntilChanged()
     override suspend fun fetchRemoteLastWorkoutLog(userId: String): HomeRemoteReadResult<WorkoutLog?> =
         HomeRemoteReadResult.RemotePrimary(getLastWorkoutLog(userId))

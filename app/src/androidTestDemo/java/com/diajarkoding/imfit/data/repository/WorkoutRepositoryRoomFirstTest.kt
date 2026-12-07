@@ -24,6 +24,8 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
+import com.diajarkoding.imfit.domain.model.WorkoutLogSyncStatus
 import com.diajarkoding.imfit.domain.model.appendExercises
 import com.diajarkoding.imfit.domain.model.removeIncompleteExercise
 import com.diajarkoding.imfit.domain.model.ExerciseLog
@@ -98,6 +100,28 @@ class WorkoutRepositoryRoomFirstTest {
         assertTrue(exerciseRows.all { it.pendingOperation == PendingOperation.CREATE.name })
         assertTrue(setRows.all { it.pendingOperation == PendingOperation.CREATE.name })
         assertEquals(listOf(user.id), scheduler.enqueuedUsers)
+    }
+
+    @Test
+    fun syncStatusIsPendingAfterFinishAndSyncedAfterUpload() = runBlocking {
+        val session = repository.startWorkout(sampleTemplate())
+        repository.updateActiveSession(session.copy(
+            exerciseLogs = session.exerciseLogs.map { log ->
+                log.copy(sets = log.sets.map { it.copy(weightKg = 50.0, reps = 8, isCompleted = true) })
+            }
+        ))
+        val result = requireNotNull(repository.finishWorkout())
+
+        assertEquals(WorkoutLogSyncStatus.PENDING, repository.observeWorkoutLogSyncStatus(result.id).first())
+
+        val row = requireNotNull(database.workoutLogDao().getWorkoutLogById(result.id))
+        assertEquals(1, database.workoutLogDao().markAsSyncedIfUnchanged(
+            row.id, row.updatedAt, PendingOperation.CREATE.name))
+
+        val synced = withTimeout(5_000) {
+            repository.observeWorkoutLogSyncStatus(result.id).first { it == WorkoutLogSyncStatus.SYNCED }
+        }
+        assertEquals(WorkoutLogSyncStatus.SYNCED, synced)
     }
 
     @Test fun zeroCompletedSetsDoesNotWriteHistoryOrDestroyTheActiveSession() = runBlocking {

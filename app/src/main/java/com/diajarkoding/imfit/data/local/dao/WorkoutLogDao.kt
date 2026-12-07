@@ -62,6 +62,9 @@ interface WorkoutLogDao {
     @Query("SELECT * FROM workout_logs WHERE user_id = :userId AND pending_operation IS NOT NULL")
     suspend fun getPendingLogs(userId: String): List<WorkoutLogEntity>
 
+    @Query("SELECT sync_status AS syncStatus, pending_operation AS pendingOperation FROM workout_logs WHERE id = :id")
+    fun observeSyncState(id: String): Flow<WorkoutLogSyncState?>
+
     @Query("UPDATE workout_logs SET sync_status = :syncStatus WHERE id = :id")
     suspend fun updateSyncStatus(id: String, syncStatus: String)
 
@@ -85,3 +88,8 @@ interface WorkoutLogDao {
     @Query("SELECT * FROM workout_logs WHERE user_id = :userId AND deleted_at IS NULL ORDER BY date DESC")
     suspend fun getWorkoutLogsByUserList(userId: String): List<WorkoutLogEntity>
 }
+
+data class WorkoutLogSyncState(
+    val syncStatus: String,
+    val pendingOperation: String?
+)

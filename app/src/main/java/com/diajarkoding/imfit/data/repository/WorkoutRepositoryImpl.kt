@@ -23,6 +23,7 @@ import com.diajarkoding.imfit.domain.model.HomeRemoteReadResult
 import com.diajarkoding.imfit.domain.model.inputDefaults
 import com.diajarkoding.imfit.domain.model.MuscleCategory
 import com.diajarkoding.imfit.domain.model.WorkoutLog
+import com.diajarkoding.imfit.domain.model.WorkoutLogSyncStatus
 import com.diajarkoding.imfit.domain.model.WorkoutSession
 import com.diajarkoding.imfit.domain.model.WorkoutSet
 import com.diajarkoding.imfit.domain.model.RestEndReason
@@ -96,6 +97,18 @@ class WorkoutRepositoryImpl @Inject constructor(
             .map { database.withTransaction {
                 workoutLogDao.getWorkoutLogById(logId)?.takeIf { it.deletedAt == null }?.let { mapWorkoutLogEntityToDomain(it) }
             } }.distinctUntilChanged().flowOn(Dispatchers.IO)
+
+    override fun observeWorkoutLogSyncStatus(logId: String): Flow<WorkoutLogSyncStatus> =
+        workoutLogDao.observeSyncState(logId)
+            .map { state ->
+                when {
+                    state == null -> WorkoutLogSyncStatus.SYNCED
+                    state.syncStatus == SyncStatus.SYNC_FAILED.name -> WorkoutLogSyncStatus.FAILED
+                    state.pendingOperation != null -> WorkoutLogSyncStatus.PENDING
+                    else -> WorkoutLogSyncStatus.SYNCED
+                }
+            }.distinctUntilChanged().flowOn(Dispatchers.IO)
+
     override suspend fun fetchRemoteLastWorkoutLog(userId: String): HomeRemoteReadResult<WorkoutLog?> =
         withContext(Dispatchers.IO) {
             ensureActiveOwner(userId)

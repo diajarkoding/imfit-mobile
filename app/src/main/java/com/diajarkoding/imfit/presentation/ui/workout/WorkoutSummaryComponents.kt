@@ -30,6 +30,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -39,6 +41,7 @@ import com.diajarkoding.imfit.R
 import com.diajarkoding.imfit.domain.model.ExerciseLog
 import com.diajarkoding.imfit.domain.model.TrackingType
 import com.diajarkoding.imfit.domain.model.WorkoutSet
+import com.diajarkoding.imfit.domain.model.WorkoutLogSyncStatus
 import com.diajarkoding.imfit.presentation.components.common.CheckCircle
 import com.diajarkoding.imfit.presentation.components.common.FitnessCenter
 import com.diajarkoding.imfit.presentation.components.common.RoutineButton
@@ -74,7 +77,8 @@ internal fun WorkoutSummaryTopBar(
 @Composable
 internal fun WorkoutSummaryOutcome(
     templateName: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    syncStatus: WorkoutLogSyncStatus? = null
 ) {
     val colors = IMFITColors.training
     Column(
@@ -107,6 +111,10 @@ internal fun WorkoutSummaryOutcome(
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center
         )
+
+        if (syncStatus != null) {
+            WorkoutSummarySyncStatusRow(syncStatus)
+        }
 
         Text(
             text = templateName,
@@ -418,5 +426,35 @@ internal fun workoutSetMeasurementText(type: TrackingType, set: WorkoutSet, loca
             metricParts.forEach { if (isNotEmpty()) append(" · "); append(it) }
             if (isEmpty()) append("—")
         }
+    }
+}
+
+@Composable
+private fun WorkoutSummarySyncStatusRow(status: WorkoutLogSyncStatus) {
+    val colors = IMFITColors.training
+    val (iconRes, textRes, tint) = when (status) {
+        WorkoutLogSyncStatus.PENDING -> Triple(R.drawable.ic_home_cloud_off, R.string.summary_sync_pending, colors.muted)
+        WorkoutLogSyncStatus.FAILED -> Triple(R.drawable.ic_home_cloud_off, R.string.summary_sync_failed, MaterialTheme.colorScheme.error)
+        WorkoutLogSyncStatus.SYNCED -> Triple(R.drawable.ic_home_cloud_check, R.string.summary_sync_synced, colors.success)
+    }
+    Row(
+        modifier = Modifier
+            .testTag("workout_summary_sync_status")
+            .semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Icon(
+            imageVector = ImageVector.vectorResource(iconRes),
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(16.dp)
+        )
+        Text(
+            text = stringResource(textRes),
+            color = if (status == WorkoutLogSyncStatus.SYNCED) colors.muted else tint,
+            style = MaterialTheme.typography.bodySmall,
+            textAlign = TextAlign.Center
+        )
     }
 }

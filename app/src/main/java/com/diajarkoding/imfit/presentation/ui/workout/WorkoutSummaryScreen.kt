@@ -39,6 +39,7 @@ import com.diajarkoding.imfit.theme.IMFITColors
 import com.diajarkoding.imfit.theme.IMFITSpacing
 import com.diajarkoding.imfit.theme.IMFITTheme
 import java.util.Locale
+import com.diajarkoding.imfit.domain.model.WorkoutLogSyncStatus
 
 @Composable
 fun WorkoutSummaryScreen(
@@ -59,6 +60,7 @@ fun WorkoutSummaryScreen(
 
     WorkoutSummaryScreenContent(
         presentation = presentation,
+        syncStatus = state.syncStatus,
         onNavigateToHome = onNavigateToHome
     )
 }
@@ -67,7 +69,8 @@ fun WorkoutSummaryScreen(
 internal fun WorkoutSummaryScreenContent(
     presentation: WorkoutSummaryPresentation,
     onNavigateToHome: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    syncStatus: WorkoutLogSyncStatus? = null
 ) {
     val colors = IMFITColors.training
     val configuration = LocalConfiguration.current
@@ -130,7 +133,7 @@ internal fun WorkoutSummaryScreenContent(
                     ) {
                         // 1. Saved Outcome Banner
                         item(key = "outcome") {
-                            WorkoutSummaryOutcome(templateName = log.templateName)
+                            WorkoutSummaryOutcome(templateName = log.templateName, syncStatus = syncStatus)
                         }
 
                         // Actual measurements remain separate from total session duration.

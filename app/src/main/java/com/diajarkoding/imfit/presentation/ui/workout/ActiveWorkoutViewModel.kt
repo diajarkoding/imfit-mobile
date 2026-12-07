@@ -160,7 +160,7 @@ class ActiveWorkoutViewModel @Inject constructor(
                     _state.update { it.copy(sessionEnded = true) }
                     return@launch
                 }
-                val sessionOverride = if (result.restored) workoutRepository.getSessionRestOverride() else null
+                val sessionOverride = workoutRepository.getSessionRestOverride()
                 if (authRepository.getLocalUserId() != ownerId) throw RoutineError.Unauthorized()
                 sessionOwnerId = ownerId
                 timer.reconcile()
@@ -453,7 +453,7 @@ class ActiveWorkoutViewModel @Inject constructor(
                 val boot = executionClock.bootIdentity()
                 var result: SetCompletionResult? = null
                 val updated = workoutRepository.mutateActiveSession(session.id) { current ->
-                    val r = current.completeSet(exercise.exercise.id, setId, now, boot)
+                    val r = current.completeSet(exercise.exercise.id, setId, now, boot, _state.value.sessionRestOverride)
                     result = r
                     if (r is SetCompletionResult.Completed) r.session else current
                 } ?: return@launch

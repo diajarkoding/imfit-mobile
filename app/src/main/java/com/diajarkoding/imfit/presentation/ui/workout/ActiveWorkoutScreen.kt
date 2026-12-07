@@ -448,6 +448,7 @@ internal fun ActiveWorkoutScreenContent(
                                     exerciseLog = exerciseLog,
                                     mutationEnabled = actionsEnabled,
                                     isPaused = state.isPaused,
+                                    restOverrideSeconds = state.sessionRestOverride,
                                     onRemoveExercise = { onRemoveExercise(exerciseLog.exercise.id) },
                                     onSetMeasurementUpdate = { setIndex, measurement ->
                                         onSetMeasurementUpdate(exerciseIndex, setIndex, measurement)

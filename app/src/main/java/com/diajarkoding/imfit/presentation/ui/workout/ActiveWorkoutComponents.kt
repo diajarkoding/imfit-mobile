@@ -526,7 +526,8 @@ internal fun ActiveExerciseCard(
     onRemoveSet: (setIndex: Int) -> Unit,
     modifier: Modifier = Modifier,
     onSetMeasurementUpdate: (setIndex: Int, measurement: SetMeasurement) -> Unit,
-    onStopwatchToggle: (setIndex: Int) -> Unit
+    onStopwatchToggle: (setIndex: Int) -> Unit,
+    restOverrideSeconds: Int? = null
 ) {
     val colors = IMFITColors.training
     Surface(
@@ -655,7 +656,7 @@ internal fun ActiveExerciseCard(
                         modality = exerciseLog.modality,
                         trackingProfile = exerciseLog.inputDefaults?.trackingProfile,
                         supportedMetrics = exerciseLog.inputDefaults?.supportedMetrics.orEmpty(),
-                        restTargetSeconds = if (set.measurementVersion == 3) runCatching { exerciseLog.restSecondsForSet(set.id) }.getOrNull() else null,
+                        restTargetSeconds = if (set.measurementVersion == 3) restOverrideSeconds ?: runCatching { exerciseLog.restSecondsForSet(set.id) }.getOrNull() else null,
                         onMeasurementUpdate = { measurement -> onSetMeasurementUpdate(setIndex, measurement) },
                         onStopwatchToggle = { onStopwatchToggle(setIndex) }
                     )

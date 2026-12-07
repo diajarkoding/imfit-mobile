@@ -79,6 +79,23 @@ class ActiveSessionRuntimeTest {
         assertEquals(done.trigger, done.session.pendingRestTrigger)
     }
 
+    @Test fun sessionRestOverrideWinsOverSnapshotForDurationAndTrigger() {
+        val s = session(rests = listOf(60, 0)).toggleExecutionTimer(a, 0, boot)!!
+        val done = s.completeSet("plank", a, 20_000, boot, restOverrideSeconds = 120) as SetCompletionResult.Completed
+        assertEquals(120, done.restSeconds)
+        assertEquals(120, done.trigger!!.restSeconds)
+        assertEquals(20_000L + 120_000L, done.trigger!!.deadlineElapsedMs)
+        assertEquals(done.trigger, done.session.pendingRestTrigger)
+    }
+
+    @Test fun withoutOverrideRestComesFromSnapshotTarget() {
+        val s = session(rests = listOf(60, 0)).toggleExecutionTimer(a, 0, boot)!!
+        val done = s.completeSet("plank", a, 20_000, boot, restOverrideSeconds = null) as SetCompletionResult.Completed
+        assertEquals(60, done.restSeconds)
+        assertEquals(60, done.trigger!!.restSeconds)
+        assertEquals(20_000L + 60_000L, done.trigger!!.deadlineElapsedMs)
+    }
+
     @Test fun restZeroCreatesNoTriggerAndSupersedesPreviousOne() {
         val first = (session().completeSet("plank", a, 1_000, boot) as SetCompletionResult.Completed).session
         assertNotNull(first.pendingRestTrigger)

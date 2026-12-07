@@ -117,7 +117,9 @@ sealed interface SetCompletionResult {
  * duration, never the target), flips `is_completed`, and records the pending rest trigger in the same
  * value so the caller commits both in one Room transaction. Re-completing is a no-op.
  */
-fun WorkoutSession.completeSet(exerciseId: String, setId: String, now: Long, boot: Int?): SetCompletionResult {
+fun WorkoutSession.completeSet(
+    exerciseId: String, setId: String, now: Long, boot: Int?, restOverrideSeconds: Int? = null
+): SetCompletionResult {
     if (!isV3()) return SetCompletionResult.Invalid
     val log = exerciseLogs.firstOrNull { it.exercise.id == exerciseId } ?: return SetCompletionResult.NotFound
     val set = log.sets.firstOrNull { it.id == setId } ?: return SetCompletionResult.NotFound
@@ -127,7 +129,8 @@ fun WorkoutSession.completeSet(exerciseId: String, setId: String, now: Long, boo
     val config = log.inputDefaults ?: return SetCompletionResult.Invalid
     if (!frozen.measurement.isCompleteEligible(log.trackingType, log.modality, config.trackingProfile, config.supportedMetrics))
         return SetCompletionResult.Invalid
-    val restSeconds = log.restSecondsForSet(setId)
+    // The session-level rest override (rest timer dialog) wins over the per-set snapshot target.
+    val restSeconds = restOverrideSeconds ?: log.restSecondsForSet(setId)
     val trigger = if (restSeconds > 0 && boot != null) RestTimerTrigger(
         sessionId = id, exerciseId = exerciseId, setId = setId, targetRowId = requireNotNull(set.targetRowId),
         restSeconds = restSeconds, deadlineElapsedMs = now + restSeconds * 1000L, bootId = boot.toString()

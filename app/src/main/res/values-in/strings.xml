@@ -451,7 +451,7 @@
     <string name="label_active_time">Waktu aktif</string>
     <string name="active_session_reconciliation_notice">Perangkat dimulai ulang sehingga sebagian waktu tidak dapat dipastikan. Waktu yang tersimpan dipertahankan dan tidak ada waktu yang dikarang. Periksa durasi set Anda.</string>
     <string name="error_execution_timer_busy">Hentikan timer set yang berjalan terlebih dahulu</string>
-    <string name="active_set_rest_target">Rest target: %1$d s</string>
+    <string name="active_set_rest_target">Target istirahat: %1$d dtk</string>
     <string name="active_session_undo_set">Batalkan selesai %1$s set %2$d</string>
     <string name="active_duration_hms">Durasi (HH:MM:SS)</string>
     <string name="active_metrics_hint">Metrik opsional · kosong = tidak dicatat</string>

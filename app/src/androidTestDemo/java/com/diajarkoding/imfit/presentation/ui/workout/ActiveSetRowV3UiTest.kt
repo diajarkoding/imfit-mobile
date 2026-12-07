@@ -92,6 +92,32 @@ class ActiveSetRowV3UiTest {
         rule.onAllNodesWithText("Assistance", substring = true, ignoreCase = true).assertCountEquals(0)
     }
 
+    @Test fun zeroWeightAndRepsRenderAsEmptyFieldsAndTypingDoesNotKeepTheZero() {
+        val set = mutableStateOf(strength().copy(weightKg = 0.0, reps = 0))
+        rule.setContent {
+            WorkoutTestEnvironment(indonesian = false) {
+                ActiveSetRow(set.value, "Bench", true, true, false, onComplete = {}, onDelete = {},
+                    restTargetSeconds = 60, onStopwatchToggle = {},
+                    onMeasurementUpdate = { m -> set.value = set.value.copy(weightKg = m.weightKg, reps = m.reps) })
+            }
+        }
+        fun editable(text: String) = SemanticsMatcher.expectValue(
+            androidx.compose.ui.semantics.SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString(text))
+        val weight = rule.onNodeWithContentDescription("Bench, set 1, weight in kg")
+        val reps = rule.onNodeWithContentDescription("Bench, set 1, reps")
+        weight.assert(editable(""))
+        reps.assert(editable(""))
+        weight.performTextInput("48")
+        weight.assert(editable("48"))
+        reps.performTextInput("5")
+        reps.performTextClearance()
+        rule.waitForIdle()
+        reps.assert(editable(""))
+        reps.performTextInput("8")
+        reps.assert(editable("8"))
+        rule.runOnIdle { assertEquals(48.0, set.value.weightKg!!, 0.0); assertEquals(8, set.value.reps) }
+    }
+
     @Test fun completedV3SetCanBeUndoneButLegacyCompletedStaysLockedAndPauseLocksUndo() {
         var undone = 0
         val paused = mutableStateOf(false)

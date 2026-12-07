@@ -81,8 +81,7 @@ internal fun ActiveSetRow(
 
     var weightText by rememberSaveable(rowKey, locale) {
         mutableStateOf(
-            if (isV3) set.weightKg?.let { formatSetWeight(it, locale) } ?: ""
-            else set.weightKg?.takeIf { it > 0.0 }?.let { formatSetWeight(it, locale) } ?: ""
+            set.weightKg?.takeIf { it > 0.0 }?.let { formatSetWeight(it, locale) } ?: ""
         )
     }
     var lastPublishedWeight by rememberSaveable(rowKey) { mutableStateOf(set.weightKg) }
@@ -90,15 +89,14 @@ internal fun ActiveSetRow(
         if (!isV3) {
             weightText = set.weightKg?.takeIf { it > 0.0 }?.let { formatSetWeight(it, locale) } ?: ""
         } else if (set.weightKg != lastPublishedWeight) {
-            weightText = set.weightKg?.let { formatSetWeight(it, locale) } ?: ""
+            weightText = set.weightKg?.takeIf { it > 0.0 }?.let { formatSetWeight(it, locale) } ?: ""
             lastPublishedWeight = set.weightKg
         }
     }
 
     var repsText by rememberSaveable(rowKey) {
         mutableStateOf(
-            if (isV3) set.reps?.toString() ?: ""
-            else if ((set.reps ?: 0) > 0) set.reps.toString() else ""
+            set.reps?.takeIf { it > 0 }?.toString() ?: ""
         )
     }
     var lastPublishedReps by rememberSaveable(rowKey) { mutableStateOf(set.reps) }
@@ -106,7 +104,7 @@ internal fun ActiveSetRow(
         if (!isV3) {
             repsText = if ((set.reps ?: 0) > 0) set.reps.toString() else ""
         } else if (set.reps != lastPublishedReps) {
-            repsText = set.reps?.toString() ?: ""
+            repsText = set.reps?.takeIf { it > 0 }?.toString() ?: ""
             lastPublishedReps = set.reps
         }
     }
@@ -114,8 +112,15 @@ internal fun ActiveSetRow(
     var additionalWeightText by rememberSaveable(set.additionalWeight, locale) {
         mutableStateOf(if ((set.additionalWeight ?: 0f) > 0f) formatSetWeight((set.additionalWeight ?: 0f).toDouble(), locale) else "")
     }
-    var assistanceWeightText by rememberSaveable(set.assistanceWeight, locale) {
-        mutableStateOf(if ((set.assistanceWeight ?: 0f) > 0f) formatSetWeight((set.assistanceWeight ?: 0f).toDouble(), locale) else "")
+    var assistanceWeightText by rememberSaveable(rowKey, locale) {
+        mutableStateOf(set.assistanceWeight?.takeIf { it > 0f }?.let { formatSetWeight(it.toDouble(), locale) } ?: "")
+    }
+    var lastPublishedAssistance by rememberSaveable(rowKey) { mutableStateOf(set.assistanceWeight) }
+    LaunchedEffect(set.assistanceWeight) {
+        if (set.assistanceWeight != lastPublishedAssistance) {
+            assistanceWeightText = set.assistanceWeight?.takeIf { it > 0f }?.let { formatSetWeight(it.toDouble(), locale) } ?: ""
+            lastPublishedAssistance = set.assistanceWeight
+        }
     }
     var additionalWeightExpanded by rememberSaveable(exerciseName, set.setNumber) { mutableStateOf(false) }
     var durationText by rememberSaveable(rowKey) {
@@ -249,6 +254,7 @@ internal fun ActiveSetRow(
                                 val value = raw.replace(',', '.').toDoubleOrNull() ?: 0.0
                                 if (value.isFinite()) {
                                     weightText = raw
+                                    lastPublishedWeight = value
                                     onMeasurementUpdate(set.measurement.copy(weightKg = value))
                                 }
                             }
@@ -259,7 +265,9 @@ internal fun ActiveSetRow(
                         SetNumberInput(repsText, { raw ->
                             if (raw.all(Char::isDigit) && (raw.isEmpty() || raw.toIntOrNull() != null)) {
                                 repsText = raw
-                                onMeasurementUpdate(set.measurement.copy(reps = raw.toIntOrNull() ?: 0))
+                                val reps = raw.toIntOrNull() ?: 0
+                                lastPublishedReps = reps
+                                onMeasurementUpdate(set.measurement.copy(reps = reps))
                             }
                         }, stringResource(R.string.active_session_reps_input, exerciseName, set.setNumber), editable, set.isCompleted, KeyboardType.Number)
                     }
@@ -273,7 +281,9 @@ internal fun ActiveSetRow(
                         SetNumberInput(repsText, { raw ->
                             if (raw.all(Char::isDigit) && (raw.isEmpty() || raw.toIntOrNull() != null)) {
                                 repsText = raw
-                                onMeasurementUpdate(set.measurement.copy(reps = raw.toIntOrNull() ?: 0))
+                                val reps = raw.toIntOrNull() ?: 0
+                                lastPublishedReps = reps
+                                onMeasurementUpdate(set.measurement.copy(reps = reps))
                             }
                         }, stringResource(R.string.active_session_reps_input, exerciseName, set.setNumber), editable, set.isCompleted, KeyboardType.Number)
                     }
@@ -307,6 +317,7 @@ internal fun ActiveSetRow(
                                 val value = raw.replace(',', '.').toFloatOrNull() ?: 0f
                                 if (value.isFinite()) {
                                     assistanceWeightText = raw
+                                    lastPublishedAssistance = value
                                     onMeasurementUpdate(set.measurement.copy(assistanceWeight = value))
                                 }
                             }
@@ -317,7 +328,9 @@ internal fun ActiveSetRow(
                         SetNumberInput(repsText, { raw ->
                             if (raw.all(Char::isDigit) && (raw.isEmpty() || raw.toIntOrNull() != null)) {
                                 repsText = raw
-                                onMeasurementUpdate(set.measurement.copy(reps = raw.toIntOrNull() ?: 0))
+                                val reps = raw.toIntOrNull() ?: 0
+                                lastPublishedReps = reps
+                                onMeasurementUpdate(set.measurement.copy(reps = reps))
                             }
                         }, stringResource(R.string.active_session_reps_input, exerciseName, set.setNumber), editable, set.isCompleted, KeyboardType.Number)
                     }
@@ -330,7 +343,9 @@ internal fun ActiveSetRow(
                     SetNumberInput(repsText, { raw ->
                         if (raw.all(Char::isDigit) && (raw.isEmpty() || raw.toIntOrNull() != null)) {
                             repsText = raw
-                            onMeasurementUpdate(set.measurement.copy(reps = raw.toIntOrNull() ?: 0))
+                            val reps = raw.toIntOrNull() ?: 0
+                            lastPublishedReps = reps
+                            onMeasurementUpdate(set.measurement.copy(reps = reps))
                         }
                     }, stringResource(R.string.active_session_reps_input, exerciseName, set.setNumber), editable, set.isCompleted, KeyboardType.Number)
                 }

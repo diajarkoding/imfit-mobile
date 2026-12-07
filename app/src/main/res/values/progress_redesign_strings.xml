@@ -39,4 +39,5 @@
     <string name="progress_unverified_notice">%1$d sessions contain unverified historical measurements. Those measurements are excluded from typed progress; session duration remains included.</string>
     <string name="progress_overview_volume_compact">Volume</string>
     <string name="progress_overview_training_time">Training time</string>
+    <string name="progress_requires_connection">Internet connection needed to load progress</string>
 </resources>

@@ -10,6 +10,7 @@ import com.diajarkoding.imfit.data.remote.dto.WorkoutLogDto
 import com.diajarkoding.imfit.data.sync.DemoSyncStateProvider
 import com.diajarkoding.imfit.data.sync.SyncScheduler
 import com.diajarkoding.imfit.data.sync.SyncRunner
+import com.diajarkoding.imfit.data.sync.RemoteWorkoutRefresher
 import com.diajarkoding.imfit.data.sync.SyncStateProvider
 import com.diajarkoding.imfit.data.sync.SyncLifecycleController
 import com.diajarkoding.imfit.domain.repository.AuthRepository
@@ -90,4 +91,8 @@ abstract class AppModule {
     @Binds
     @Singleton
     abstract fun bindAuthDeepLinkHandler(impl: DemoAuthDeepLinkHandler): AuthDeepLinkHandler
+
+    @Binds
+    @Singleton
+    abstract fun bindRemoteWorkoutRefresher(impl: DemoSyncStateProvider): RemoteWorkoutRefresher
 }

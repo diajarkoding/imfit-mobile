@@ -18,7 +18,10 @@ import com.diajarkoding.imfit.domain.model.TemplateExercise
 import com.diajarkoding.imfit.domain.model.TrackingType
 import com.diajarkoding.imfit.domain.model.User
 import com.diajarkoding.imfit.domain.model.UserProfileState
+import com.diajarkoding.imfit.core.config.ReadPolicy
 import com.diajarkoding.imfit.domain.model.WorkoutLog
+import com.diajarkoding.imfit.domain.model.WorkoutLogSyncStatus
+import kotlinx.coroutines.flow.flowOf
 import com.diajarkoding.imfit.domain.model.WorkoutSession
 import com.diajarkoding.imfit.domain.model.WorkoutSet
 import com.diajarkoding.imfit.domain.model.WorkoutTemplate
@@ -479,6 +482,55 @@ class HomeRemoteReadAndStateTest {
         assertEquals("73", summary.repetitionsText)
     }
 
+    private suspend fun lastWorkoutStateFor(
+        policy: ReadPolicy,
+        syncStatus: WorkoutLogSyncStatus
+    ): SectionLoadState<WorkoutLog?> {
+        val auth = ControllableAuthRepository(User("u1", "Iskan", "iskan@imfit.com"))
+        val localLog = WorkoutLog("local1", "u1", "Push Day", 1000L, 1000L, 61000L, 500f, emptyList())
+        val workoutRepo = ControllableWorkoutRepository(
+            templatesProvider = { HomeRemoteReadResult.RemotePrimary(emptyList()) },
+            lastWorkoutProvider = { HomeRemoteReadResult.LocalFallback(localLog, IOException("offline")) },
+            syncStatusProvider = { syncStatus }
+        )
+        val testScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val vm = HomeViewModel(auth, workoutRepo, workoutRepo, overrideScope = testScope, readPolicy = policy)
+            awaitCondition { vm.state.value.lastWorkoutState !is SectionLoadState.Loading }
+            return vm.state.value.lastWorkoutState
+        } finally {
+            testScope.cancel()
+        }
+    }
+
+    @Test
+    fun serverFirstHidesSyncedLocalFallbackBehindOfflineNotice() = runBlocking {
+        val state = lastWorkoutStateFor(ReadPolicy.ServerFirst, WorkoutLogSyncStatus.SYNCED)
+        assertTrue(state is SectionLoadState.Error)
+        state as SectionLoadState.Error
+        assertEquals(com.diajarkoding.imfit.R.string.home_last_workout_offline, state.errorRes)
+        assertFalse(state.hasPreviousData)
+        assertNull(state.previousData)
+    }
+
+    @Test
+    fun serverFirstKeepsLocalFallbackWhenSessionIsNotYetUploaded() = runBlocking {
+        for (status in listOf(WorkoutLogSyncStatus.PENDING, WorkoutLogSyncStatus.FAILED)) {
+            val state = lastWorkoutStateFor(ReadPolicy.ServerFirst, status)
+            assertTrue("$status", state is SectionLoadState.Success)
+            state as SectionLoadState.Success
+            assertEquals("local1", state.data?.id)
+            assertFalse(state.isFromRemote)
+        }
+    }
+
+    @Test
+    fun localFirstPolicyKeepsLegacyLocalFallbackBehavior() = runBlocking {
+        val state = lastWorkoutStateFor(ReadPolicy.LocalFirst, WorkoutLogSyncStatus.SYNCED)
+        assertTrue(state is SectionLoadState.Success)
+        assertEquals("local1", (state as SectionLoadState.Success).data?.id)
+    }
+
     private suspend fun awaitCondition(predicate: () -> Boolean) {
         withTimeout(2_000) {
             while (!predicate()) {
@@ -532,8 +584,10 @@ private class ControllableAuthRepository(initialUser: User?) : AuthRepository {
 private class ControllableWorkoutRepository(
     private val templatesProvider: suspend (String) -> HomeRemoteReadResult<List<WorkoutTemplate>>,
     private val lastWorkoutProvider: suspend (String) -> HomeRemoteReadResult<WorkoutLog?>,
-    private val activeSessionProvider: suspend () -> WorkoutSession? = { null }
+    private val activeSessionProvider: suspend () -> WorkoutSession? = { null },
+    private val syncStatusProvider: (String) -> WorkoutLogSyncStatus = { WorkoutLogSyncStatus.SYNCED }
 ) : WorkoutRepository, RoutineRepository {
+    override fun observeWorkoutLogSyncStatus(logId: String) = flowOf(syncStatusProvider(logId))
     override suspend fun getRoutines(userId: String): Result<List<WorkoutTemplate>> =
         runCatching { templatesProvider(userId).data }
     override suspend fun getRoutineById(routineId: String): Result<WorkoutTemplate?> = Result.success(null)

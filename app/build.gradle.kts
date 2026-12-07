@@ -38,9 +38,13 @@ android {
             dimension = "dataSource"
             applicationIdSuffix = ".demo"
             versionNameSuffix = "-demo"
+            // Experiment: demo has no server, so history screens stay Room-first.
+            buildConfigField("boolean", "SERVER_FIRST_READS", "false")
         }
         create("production") {
             dimension = "dataSource"
+            // Experiment: offline only for the active session; Progress/Home read the server first.
+            buildConfigField("boolean", "SERVER_FIRST_READS", "true")
         }
     }
 

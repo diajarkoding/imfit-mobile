@@ -35,7 +35,7 @@ fun ProgressScreen(
         while (true) { value = Instant.now(); delay(60_000) }
     }
     ProgressOverview(state, now, onNavigateToWorkoutHistory, onNavigateToYearlyCalendar,
-        onNavigateToProfile, viewModel::loadData)
+        onNavigateToProfile, viewModel::retry)
 }
 
 @Composable
@@ -71,6 +71,18 @@ internal fun ProgressOverview(
                 state.isLoading -> {
                     item(key = "loading_metrics") { ShimmerStatCard() }
                     item(key = "loading_calendar") { ShimmerStatCard() }
+                }
+                state.requiresConnection -> item(key = "requires_connection") {
+                    Column(
+                        Modifier.testTag("progress_requires_connection"),
+                        verticalArrangement = Arrangement.spacedBy(IMFITSpacing.sm)
+                    ) {
+                        Text(stringResource(R.string.progress_requires_connection), color = colors.text,
+                            style = IMFITTypography.bodyMedium)
+                        TextButton(onClick = onRetry, modifier = Modifier.heightIn(min = IMFITSizes.buttonHeight)) {
+                            Text(stringResource(R.string.redesign_retry))
+                        }
+                    }
                 }
                 state.hasError -> item(key = "load_error") {
                     Column(verticalArrangement = Arrangement.spacedBy(IMFITSpacing.sm)) {

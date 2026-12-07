@@ -2,6 +2,8 @@ package com.diajarkoding.imfit.presentation.ui.progress
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.diajarkoding.imfit.core.config.ReadPolicy
+import com.diajarkoding.imfit.data.sync.RemoteWorkoutRefresher
 import com.diajarkoding.imfit.domain.model.WorkoutLog
 import com.diajarkoding.imfit.domain.repository.AuthRepository
 import com.diajarkoding.imfit.domain.repository.WorkoutRepository
@@ -14,6 +16,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -27,14 +32,44 @@ data class ProgressState(
     val workoutDates: Set<LocalDate> = emptySet(),
     val workoutLogsByDate: Map<LocalDate, List<WorkoutLog>> = emptyMap(),
     val isLoading: Boolean = true,
-    val hasError: Boolean = false
+    val hasError: Boolean = false,
+    /** Server-first read failed (offline/server error); no stale local history is shown. */
+    val requiresConnection: Boolean = false
 )
+
+internal fun ProgressState.reduce(load: ProgressHistoryLoad, avatarUrl: String?): ProgressState = when (load) {
+    ProgressHistoryLoad.Loading -> copy(isLoading = true, hasError = false, requiresConnection = false)
+    ProgressHistoryLoad.RequiresConnection -> copy(
+        workoutDates = emptySet(),
+        workoutLogsByDate = emptyMap(),
+        isLoading = false,
+        hasError = false,
+        requiresConnection = true
+    )
+    is ProgressHistoryLoad.Loaded -> {
+        val byDate = load.logs.distinctBy { it.id }.groupBy { log ->
+            Instant.ofEpochMilli(log.startTime).atZone(ZoneId.systemDefault()).toLocalDate()
+        }
+        copy(
+            userProfilePhotoUri = avatarUrl,
+            workoutDates = byDate.keys,
+            workoutLogsByDate = byDate,
+            isLoading = false,
+            hasError = false,
+            requiresConnection = false
+        )
+    }
+}
 
 @HiltViewModel
 class ProgressViewModel @Inject constructor(
-    private val workoutRepository: WorkoutRepository,
-    private val authRepository: AuthRepository
+    workoutRepository: WorkoutRepository,
+    private val authRepository: AuthRepository,
+    refresher: RemoteWorkoutRefresher,
+    readPolicy: ReadPolicy
 ) : ViewModel() {
+
+    private val historyLoader = ProgressHistoryLoader(workoutRepository, refresher, readPolicy)
 
     private val _state = MutableStateFlow(ProgressState())
     val state: StateFlow<ProgressState> = _state.asStateFlow()
@@ -66,58 +101,47 @@ class ProgressViewModel @Inject constructor(
     fun loadData() {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
-            _state.update { it.copy(isLoading = true, hasError = false) }
+            _state.update { it.copy(isLoading = true, hasError = false, requiresConnection = false) }
 
             try {
                 authRepository.refreshProfile(force = false)
-                authRepository.userProfileState.collectLatest { profile ->
-                    if (profile.isProfileLoading) return@collectLatest
-                    val user = profile.currentUser
-                    if (!profile.hasRetainedSessionContext || user == null) {
-                        _state.update {
-                            it.copy(
-                                userName = "Guest",
-                                userEmail = "",
-                                userBirthDate = null,
-                                userProfilePhotoUri = null,
-                                workoutDates = emptySet(),
-                                workoutLogsByDate = emptyMap(),
-                                isLoading = false
-                            )
+                // Profile fields are kept fresh by observeProfile(); only an owner change restarts
+                // history loading, so a profile re-emission does not trigger another server read.
+                authRepository.userProfileState
+                    .filter { !it.isProfileLoading }
+                    .map { profile -> profile.currentUser?.takeIf { profile.hasRetainedSessionContext }?.id }
+                    .distinctUntilChanged()
+                    .collectLatest { userId ->
+                        if (userId == null) {
+                            _state.update {
+                                it.copy(
+                                    userName = "Guest",
+                                    userEmail = "",
+                                    userBirthDate = null,
+                                    userProfilePhotoUri = null,
+                                    workoutDates = emptySet(),
+                                    workoutLogsByDate = emptyMap(),
+                                    isLoading = false,
+                                    requiresConnection = false
+                                )
+                            }
+                            return@collectLatest
                         }
-                        return@collectLatest
+                        historyLoader.load(userId).collect(::applyHistoryLoad)
                     }
-
-                    _state.update {
-                        it.copy(
-                            userName = user.name,
-                            userEmail = user.email,
-                            userBirthDate = user.birthDate,
-                            userProfilePhotoUri = profile.resolvedAvatarUrl
-                        )
-                    }
-
-                    workoutRepository.observeWorkoutLogs(user.id).collect { logs ->
-                        val workoutLogsByDate = logs.distinctBy { it.id }.groupBy { log ->
-                            Instant.ofEpochMilli(log.startTime).atZone(ZoneId.systemDefault()).toLocalDate()
-                        }
-                        _state.update {
-                            it.copy(
-                                userProfilePhotoUri = authRepository.userProfileState.value.resolvedAvatarUrl,
-                                workoutDates = workoutLogsByDate.keys,
-                                workoutLogsByDate = workoutLogsByDate,
-                                isLoading = false,
-                                hasError = false
-                            )
-                        }
-                    }
-                }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
                 _state.update { it.copy(isLoading = false, hasError = true) }
             }
         }
+    }
+
+    /** Retry after a failed (server-first) load. */
+    fun retry() = loadData()
+
+    private fun applyHistoryLoad(load: ProgressHistoryLoad) {
+        _state.update { it.reduce(load, authRepository.userProfileState.value.resolvedAvatarUrl) }
     }
 
     fun logout(onComplete: () -> Unit = {}) {

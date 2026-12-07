@@ -8,7 +8,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.SavedStateHandle
 import com.diajarkoding.imfit.domain.repository.RoutineError
 import java.util.UUID
+import com.diajarkoding.imfit.core.config.ReadPolicy
+import com.diajarkoding.imfit.domain.model.HomeRemoteReadResult
 import com.diajarkoding.imfit.domain.model.WorkoutLog
+import com.diajarkoding.imfit.domain.model.WorkoutLogSyncStatus
 import com.diajarkoding.imfit.domain.model.WorkoutTemplate
 import com.diajarkoding.imfit.domain.repository.AuthRepository
 import com.diajarkoding.imfit.domain.repository.WorkoutRepository
@@ -20,6 +23,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.diajarkoding.imfit.domain.repository.RoutineRepository
@@ -78,7 +82,8 @@ class HomeViewModel(
     private val workoutRepository: WorkoutRepository,
     private val routineRepository: RoutineRepository,
     private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
-    private val overrideScope: CoroutineScope? = null
+    private val overrideScope: CoroutineScope? = null,
+    private val readPolicy: ReadPolicy = ReadPolicy.LocalFirst
 ) : ViewModel() {
 
     @Inject
@@ -86,13 +91,15 @@ class HomeViewModel(
         authRepository: AuthRepository,
         workoutRepository: WorkoutRepository,
         routineRepository: RoutineRepository,
-        savedStateHandle: SavedStateHandle
+        savedStateHandle: SavedStateHandle,
+        readPolicy: ReadPolicy
     ) : this(
         authRepository = authRepository,
         workoutRepository = workoutRepository,
         routineRepository = routineRepository,
         savedStateHandle = savedStateHandle,
-        overrideScope = null
+        overrideScope = null,
+        readPolicy = readPolicy
     )
 
     private val scope: CoroutineScope
@@ -331,6 +338,23 @@ class HomeViewModel(
                     val result = workoutRepository.fetchRemoteLastWorkoutLog(userId)
                     ensureActive()
                     if (!isValidRequest(userId, gen)) return@launch
+                    if (readPolicy.serverFirstReads && result is HomeRemoteReadResult.LocalFallback &&
+                        !isNotYetUploaded(result.data)
+                    ) {
+                        // Server-first: a synced local copy is stale cache, not fresh data. Only a
+                        // session still waiting for upload may be shown while the server is unreachable.
+                        _state.update {
+                            it.copy(
+                                lastWorkoutState = SectionLoadState.Error(
+                                    errorRes = R.string.home_last_workout_offline,
+                                    message = result.cause.message,
+                                    previousData = null,
+                                    hasPreviousData = false
+                                )
+                            )
+                        }
+                        return@launch
+                    }
                     _state.update { current ->
                         current.copy(
                             lastWorkoutState = SectionLoadState.Success(
@@ -433,6 +457,17 @@ class HomeViewModel(
                     }
                 }
             }
+        }
+    }
+
+    private suspend fun isNotYetUploaded(log: WorkoutLog?): Boolean {
+        if (log == null) return false
+        return try {
+            workoutRepository.observeWorkoutLogSyncStatus(log.id).first() != WorkoutLogSyncStatus.SYNCED
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            false
         }
     }
 

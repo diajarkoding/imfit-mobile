@@ -111,7 +111,13 @@ fun HomeScreen(
                                 HomeLastWorkout(lastState.previousData, onClick = onNavigateToWorkoutLog)
                             } else {
                                 HomeSectionErrorCard(
-                                    message = stringResource(R.string.home_last_workout_error),
+                                    message = stringResource(
+                                        if (lastState.errorRes == R.string.home_last_workout_offline) {
+                                            R.string.home_last_workout_offline
+                                        } else {
+                                            R.string.home_last_workout_error
+                                        }
+                                    ),
                                     onRetry = viewModel::refresh,
                                     testTag = "home_last_workout_error"
                                 )

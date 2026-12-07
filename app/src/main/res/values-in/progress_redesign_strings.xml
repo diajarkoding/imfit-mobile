@@ -36,4 +36,5 @@
     <string name="progress_unverified_notice">%1$d sesi berisi pengukuran historis yang belum terverifikasi. Pengukuran tersebut tidak dihitung dalam progres per metrik; durasi sesi tetap dihitung.</string>
     <string name="progress_overview_volume_compact">Volume</string>
     <string name="progress_overview_training_time">Waktu latihan</string>
+    <string name="progress_requires_connection">Butuh koneksi internet untuk memuat progres</string>
 </resources>

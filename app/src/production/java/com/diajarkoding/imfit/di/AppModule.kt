@@ -11,6 +11,7 @@ import com.diajarkoding.imfit.data.remote.WorkoutRemoteDataSource
 import com.diajarkoding.imfit.data.sync.SyncManager
 import com.diajarkoding.imfit.data.sync.SyncScheduler
 import com.diajarkoding.imfit.data.sync.SyncRunner
+import com.diajarkoding.imfit.data.sync.RemoteWorkoutRefresher
 import com.diajarkoding.imfit.data.sync.SyncLifecycleController
 import com.diajarkoding.imfit.data.sync.WorkManagerSyncScheduler
 import com.diajarkoding.imfit.data.sync.SyncStateProvider
@@ -83,4 +84,8 @@ abstract class AppModule {
     @Binds
     @Singleton
     abstract fun bindAuthDeepLinkHandler(impl: SupabaseAuthDeepLinkHandler): AuthDeepLinkHandler
+
+    @Binds
+    @Singleton
+    abstract fun bindRemoteWorkoutRefresher(impl: SyncManager): RemoteWorkoutRefresher
 }

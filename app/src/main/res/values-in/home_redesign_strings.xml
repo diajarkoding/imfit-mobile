@@ -39,4 +39,5 @@
     <string name="home_last_workout_load_volume">Volume beban</string>
     <string name="home_last_workout_reps_label">Repetisi</string>
     <string name="unit_km">km</string>
+    <string name="home_last_workout_offline">Butuh koneksi internet untuk memuat latihan terakhir</string>
 </resources>

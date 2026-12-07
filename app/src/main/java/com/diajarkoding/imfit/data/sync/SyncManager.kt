@@ -56,7 +56,7 @@ class SyncManager @Inject constructor(
     private val exerciseDao: ExerciseDao,
     private val database: IMFITDatabase,
     private val aggregateRemoteDataSource: ImfitAggregateRemoteDataSource,
-) : SyncStateProvider, SyncRunner, SyncLifecycleController {
+) : SyncStateProvider, SyncRunner, SyncLifecycleController, RemoteWorkoutRefresher {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     
     // Exposed sync state for UI
@@ -160,6 +160,33 @@ class SyncManager @Inject constructor(
             SyncRunResult.SUCCESS
         } catch (e: CancellationException) { throw e }
         catch (_: Exception) { SyncRunResult.RETRYABLE_FAILURE }
+    }
+
+    /**
+     * Server-first read for history screens. Shares [syncMutex] with [syncAll]/[run] so it never
+     * interleaves with a background sync. Pending uploads are attempted first (best effort: a
+     * failed upload stays pending in Room and the importer preserves it), then history is pulled.
+     * Does not touch [syncState] so screens keyed on lastSyncTime do not loop.
+     */
+    override suspend fun refreshWorkoutLogsFromServer(userId: String): Result<Unit> = syncMutex.withLock {
+        try {
+            if (supabaseClient.auth.currentUserOrNull()?.id != userId || userId in blockedUsers) {
+                return@withLock Result.failure(IllegalStateException("Not the authenticated user"))
+            }
+            if (!networkMonitor.isOnline) {
+                return@withLock Result.failure(java.io.IOException("Network unavailable"))
+            }
+            syncPendingWorkoutLogs(userId)
+            requireCurrentUser(userId)
+            pullWorkoutLogs(userId)
+            updatePendingCount()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Server-first workout refresh failed: ${e.message}")
+            Result.failure(e)
+        }
     }
 
     private suspend fun syncAllLocked(userId: String) {

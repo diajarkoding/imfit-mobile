@@ -420,7 +420,7 @@
     <!-- Placeholders and Defaults -->
     <string name="placeholder_dash">-</string>
     <string name="exercise_placeholder"></string>
-    <string name="workout_duration_zero">0m</string>
+    <string name="workout_duration_zero">0 mnt</string>
     <string name="workout_volume_zero">0 kg</string>
 
     <!-- Notification -->

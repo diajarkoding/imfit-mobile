@@ -75,6 +75,7 @@ private data object ProgressTab : NavKey
 @Composable
 fun MainScreen(
     onNavigateToWorkoutDetail: (String) -> Unit,
+    onNavigateToWorkoutLog: (String) -> Unit = {},
     onNavigateToActiveWorkout: (String) -> Unit = {},
     onNavigateToInitialPicker: suspend (routineId: String, routineName: String, flowId: String, ownerId: String) -> Boolean = { _, _, _, _ -> false },
     onNavigateToExerciseList: (String) -> Unit,
@@ -192,6 +193,7 @@ fun MainScreen(
                     entry<HomeTab> {
                         HomeScreen(
                             onNavigateToWorkoutDetail = onNavigateToWorkoutDetail,
+                            onNavigateToWorkoutLog = onNavigateToWorkoutLog,
                             onNavigateToActiveWorkout = onNavigateToActiveWorkout,
                             onNavigateToInitialPicker = onNavigateToInitialPicker,
                             onNavigateToProfile = onNavigateToProfile,

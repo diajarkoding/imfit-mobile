@@ -78,8 +78,7 @@ internal fun ProgressMetricOverview(metrics: ProgressMetrics) {
     val period = metrics.month.format(DateTimeFormatter.ofPattern("MMMM yyyy", locale)).replaceFirstChar { it.uppercaseChar() }
     val cards = listOf(
         Triple(
-            if (metrics.monthlyVolume > 0) stringResource(R.string.redesign_kg, number.format(metrics.monthlyVolume))
-            else stringResource(R.string.progress_metric_unavailable),
+            stringResource(R.string.redesign_kg, if (metrics.monthlyVolume > 0) number.format(metrics.monthlyVolume) else "0"),
             stringResource(R.string.progress_overview_volume_compact), Symbols.Outlined.FitnessCenter
         ),
         Triple(

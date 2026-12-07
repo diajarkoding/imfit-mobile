@@ -29,6 +29,7 @@ import java.util.Locale
 fun HomeScreen(
     onNavigateToWorkoutDetail: (String) -> Unit,
     onNavigateToActiveWorkout: (String) -> Unit = {},
+    onNavigateToWorkoutLog: (String) -> Unit = {},
     onNavigateToInitialPicker: suspend (routineId: String, routineName: String, flowId: String, ownerId: String) -> Boolean = { _, _, _, _ -> false },
     viewModel: HomeViewModel = hiltViewModel(),
     onNavigateToProfile: () -> Unit = {},
@@ -104,10 +105,10 @@ fun HomeScreen(
                 Box(Modifier.padding(bottom = IMFITSpacing.sm)) {
                     when (val lastState = state.lastWorkoutState) {
                         is SectionLoadState.Loading -> ShimmerStatCard()
-                        is SectionLoadState.Success -> HomeLastWorkout(lastState.data)
+                        is SectionLoadState.Success -> HomeLastWorkout(lastState.data, onClick = onNavigateToWorkoutLog)
                         is SectionLoadState.Error -> {
                             if (lastState.hasPreviousData) {
-                                HomeLastWorkout(lastState.previousData)
+                                HomeLastWorkout(lastState.previousData, onClick = onNavigateToWorkoutLog)
                             } else {
                                 HomeSectionErrorCard(
                                     message = stringResource(R.string.home_last_workout_error),

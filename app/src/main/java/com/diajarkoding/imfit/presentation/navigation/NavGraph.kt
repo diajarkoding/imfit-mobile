@@ -161,6 +161,9 @@ fun NavGraph(
                     onNavigateToWorkoutDetail = { workoutId ->
                         backStack.add(WorkoutDetail(workoutId))
                     },
+                    onNavigateToWorkoutLog = { logId ->
+                        backStack.add(WorkoutSummary(logId))
+                    },
                     onNavigateToActiveWorkout = { templateId ->
                         backStack.add(ActiveWorkout(templateId))
                     },

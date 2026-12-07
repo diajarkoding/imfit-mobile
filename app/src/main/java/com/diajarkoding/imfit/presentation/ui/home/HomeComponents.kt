@@ -300,7 +300,7 @@ internal fun homeLastWorkoutSummary(log: WorkoutLog?, locale: Locale): HomeLastW
 }
 
 @Composable
-internal fun HomeLastWorkout(log: WorkoutLog?, modifier: Modifier = Modifier) {
+internal fun HomeLastWorkout(log: WorkoutLog?, onClick: (String) -> Unit = {}, modifier: Modifier = Modifier) {
     val colors = homePalette()
     val locale = LocalConfiguration.current.locales[0] ?: Locale.ROOT
     val dash = stringResource(R.string.placeholder_dash)
@@ -317,7 +317,7 @@ internal fun HomeLastWorkout(log: WorkoutLog?, modifier: Modifier = Modifier) {
     val metrics = buildList {
         add(HomeCompactMetricValue(stringResource(R.string.home_last_workout_session_duration),
             durationText.substringBeforeLast(' '), durationText.substringAfterLast(' ', "").ifBlank { null }))
-        if (log != null && summary.primaryVolumeKg > 0.0) {
+        if (log == null || summary.primaryVolumeKg > 0.0 || (summary.distanceMeters <= 0.0 && !(summary.isV3 && summary.repetitionsCount > 0))) {
             add(HomeCompactMetricValue(
                 stringResource(if (summary.isV3) R.string.home_last_workout_load_volume
                     else R.string.home_last_workout_external_volume_label),
@@ -327,13 +327,15 @@ internal fun HomeLastWorkout(log: WorkoutLog?, modifier: Modifier = Modifier) {
             add(HomeCompactMetricValue(stringResource(R.string.home_last_workout_distance_label),
                 summary.distanceKmText, stringResource(R.string.unit_km)))
         }
-        if (log != null && summary.isV3 && summary.repetitionsCount > 0) {
+        if (log == null || (summary.isV3 && summary.repetitionsCount > 0)) {
             add(HomeCompactMetricValue(stringResource(R.string.home_last_workout_reps_label),
                 summary.repetitionsText, null))
         }
     }.take(3)
     Surface(
         modifier = modifier.fillMaxWidth().testTag("home_last_workout_card"),
+        onClick = { if (log != null) onClick(log.id) },
+        enabled = log != null,
         shape = IMFITShapes.CardSmall,
         color = colors.surface,
         border = BorderStroke(IMFITComponentSizes.border, colors.border)
@@ -367,12 +369,14 @@ internal fun HomeLastWorkout(log: WorkoutLog?, modifier: Modifier = Modifier) {
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Icon(
-                    painterResource(R.drawable.ic_home_chevron_right),
-                    null,
-                    Modifier.size(18.dp),
-                    tint = colors.muted
-                )
+                if (log != null) {
+                    Icon(
+                        painterResource(R.drawable.ic_home_chevron_right),
+                        null,
+                        Modifier.size(18.dp),
+                        tint = colors.muted
+                    )
+                }
             }
             if (log == null) {
                 Text(
@@ -380,7 +384,8 @@ internal fun HomeLastWorkout(log: WorkoutLog?, modifier: Modifier = Modifier) {
                     color = colors.muted,
                     style = IMFITTypography.metricSupporting
                 )
-            } else {
+            }
+            run {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)

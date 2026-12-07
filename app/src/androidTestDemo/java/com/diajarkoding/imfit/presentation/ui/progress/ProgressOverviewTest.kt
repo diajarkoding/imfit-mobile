@@ -109,14 +109,12 @@ class ProgressOverviewTest {
                 }
             }
         }
-        rule.onNodeWithText(context.getString(R.string.progress_metric_unavailable))
+        rule.onNodeWithText(context.getString(R.string.redesign_kg, "0"))
             .performScrollTo().assertIsDisplayed()
         rule.onNodeWithText(context.getString(R.string.progress_no_external_volume))
             .performScrollTo().assertIsDisplayed()
         rule.onNodeWithText(context.getString(R.string.progress_unverified_notice, 1))
             .performScrollTo().assertIsDisplayed()
-        rule.onNodeWithText(context.getString(R.string.redesign_kg, "0")).assertDoesNotExist()
-        rule.onNodeWithText(context.getString(R.string.progress_volume_unit, "0")).assertDoesNotExist()
         rule.onNodeWithText(context.getString(R.string.progress_repetitions_unit, "15")).assertDoesNotExist()
         rule.onNodeWithText(context.getString(R.string.progress_hold_duration)).assertDoesNotExist()
         rule.onNodeWithText(context.getString(R.string.progress_cardio_duration)).assertDoesNotExist()

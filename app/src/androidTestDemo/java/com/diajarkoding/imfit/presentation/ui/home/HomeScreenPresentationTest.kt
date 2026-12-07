@@ -114,7 +114,6 @@ class HomeScreenPresentationTest {
         rule.waitForIdle()
         rule.onNodeWithTag("home_last_workout_card").assertIsDisplayed()
         rule.onNodeWithText(text(R.string.home_summary_empty)).assertIsDisplayed()
-        rule.onNodeWithText(text(R.string.workout_duration_zero)).assertDoesNotExist()
         rule.onAllNodesWithTag("legacy_routine_recovery").assertCountEquals(0)
     }
 
@@ -289,9 +288,10 @@ class HomeScreenPresentationTest {
             )
         )
 
+        var clickedLogId: String? = null
         rule.setContent {
             WorkoutTestEnvironment(indonesian = true) {
-                HomeLastWorkout(log = log)
+                HomeLastWorkout(log = log, onClick = { clickedLogId = it })
             }
         }
 
@@ -308,6 +308,8 @@ class HomeScreenPresentationTest {
         rule.onNodeWithText("45 dtk isometrik").assertDoesNotExist()
         rule.onNodeWithText("30 mnt kardio").assertDoesNotExist()
         rule.onNodeWithText("Riwayat lama · 73 repetisi").assertDoesNotExist()
+        rule.onNodeWithTag("home_last_workout_card").performClick()
+        rule.runOnIdle { org.junit.Assert.assertEquals("legacy_multimodal", clickedLogId) }
     }
 
     private fun UserProfileState(isProfileLoadingOverride: Boolean): UserProfileState =

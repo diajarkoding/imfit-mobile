@@ -27,12 +27,12 @@
     <string name="progress_hold_duration">Waktu tahan isometrik</string>
     <string name="progress_cardio_duration">Waktu kardio / pengondisian</string>
     <string name="progress_cardio_distance">Jarak kardio / pengondisian</string>
-    <string name="progress_volume_unit">%1$s kg·repetisi</string>
+    <string name="progress_volume_unit">%1$s kg</string>
     <string name="progress_repetitions_unit">%1$s repetisi</string>
     <string name="progress_seconds_unit">%1$s dtk</string>
     <string name="progress_meters_unit">%1$s m</string>
     <string name="progress_metric_unavailable">—</string>
-    <string name="progress_no_external_volume">Belum ada volume beban eksternal terverifikasi</string>
+    <string name="progress_no_external_volume">Belum ada volume beban eksternal</string>
     <string name="progress_unverified_notice">%1$d sesi berisi pengukuran historis yang belum terverifikasi. Pengukuran tersebut tidak dihitung dalam progres per metrik; durasi sesi tetap dihitung.</string>
     <string name="progress_overview_volume_compact">Volume</string>
     <string name="progress_overview_training_time">Waktu latihan</string>

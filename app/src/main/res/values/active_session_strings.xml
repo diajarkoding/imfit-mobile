@@ -47,7 +47,7 @@
     <string name="active_session_stats_close">Close</string>
     <string name="active_session_stat_reps">Reps</string>
     <string name="active_session_stat_load_volume">Load volume</string>
-    <string name="active_session_stat_additional_volume">Additional load</string>
+    <string name="active_session_stat_additional_volume">Added load</string>
     <string name="active_session_stat_isometric">Isometric</string>
     <string name="active_session_stat_cardio">Cardio</string>
     <string name="active_session_stat_other_duration">Other duration</string>

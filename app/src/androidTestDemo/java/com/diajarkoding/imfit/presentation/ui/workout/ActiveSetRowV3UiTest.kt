@@ -88,7 +88,7 @@ class ActiveSetRowV3UiTest {
         }
         rule.onNodeWithContentDescription("Bench, set 1, weight in kg").assertExists()
         rule.onNodeWithContentDescription("Bench, set 1, reps").assertExists()
-        rule.onAllNodesWithText("Add load", substring = true, ignoreCase = true).assertCountEquals(0)
+        rule.onAllNodesWithText("Added load", substring = true, ignoreCase = true).assertCountEquals(0)
         rule.onAllNodesWithText("Assistance", substring = true, ignoreCase = true).assertCountEquals(0)
     }
 

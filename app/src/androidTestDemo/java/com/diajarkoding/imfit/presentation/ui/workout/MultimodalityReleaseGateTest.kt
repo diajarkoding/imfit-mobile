@@ -87,11 +87,11 @@ class MultimodalityReleaseGateTest {
     @Test fun bodyweightOffersOptionalLoadWithoutBlockingRepetitions() {
         mode.value = TrackingType.BODYWEIGHT_REPS
         showSet()
-        rule.onNodeWithContentDescription("Additional load (+kg)").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Added load (+kg)").assertDoesNotExist()
         rule.onNodeWithContentDescription("Exercise, set 1, reps").performTextReplacement("15")
         rule.onNodeWithContentDescription("Complete Exercise, set 1").assertIsEnabled()
-        rule.onNodeWithText("Add load").performClick()
-        rule.onNodeWithContentDescription("Additional load (+kg)").performTextReplacement("10")
+        rule.onNodeWithText("Added load").performClick()
+        rule.onNodeWithContentDescription("Added load (+kg)").performTextReplacement("10")
         rule.onNodeWithContentDescription("Complete Exercise, set 1").performClick()
         rule.runOnIdle {
             val log = com.diajarkoding.imfit.domain.model.ExerciseLog(
@@ -107,8 +107,8 @@ class MultimodalityReleaseGateTest {
         mode.value = TrackingType.BODYWEIGHT_REPS
         set.value = WorkoutSet(1, reps = 8, additionalWeight = 10f)
         showSet()
-        rule.onNodeWithContentDescription("Additional load (+kg)").assertTextEquals("10")
-        rule.onNodeWithText("Add load").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Added load (+kg)").assertTextEquals("10")
+        rule.onNodeWithText("Added load").assertDoesNotExist()
         rule.onNodeWithContentDescription("Complete Exercise, set 1").assertIsEnabled()
         captureWorkoutEvidence("v12-bodyweight-restored-load")
     }

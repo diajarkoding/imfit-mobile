@@ -75,8 +75,8 @@
     <string name="routine_save_unknown">Save outcome is unknown. Changes are locked. Retry checks the exact same request.</string>
     <string name="routine_exercise_unavailable">This exercise is no longer available. Remove it before saving this routine.</string>
     <string name="routine_tracking_mode">Tracking mode</string>
-    <string name="routine_tracking_weight_reps">External weight and reps</string>
-    <string name="routine_tracking_bodyweight_reps">Bodyweight reps</string>
+    <string name="routine_tracking_weight_reps">External load + reps</string>
+    <string name="routine_tracking_bodyweight_reps">Bodyweight + reps</string>
     <string name="routine_tracking_assisted_reps">Assistance and reps</string>
     <string name="routine_tracking_reps_only">Repetitions only</string>
     <string name="routine_tracking_duration">Time only</string>
@@ -88,8 +88,8 @@
     <string name="exercise_modality_isometric">Isometric</string>
     <string name="exercise_modality_cardio">Cardio</string>
     <string name="exercise_modality_conditioning">Conditioning</string>
-    <string name="active_set_add_load">Add load</string>
-    <string name="active_set_additional_weight">Additional load (+kg)</string>
+    <string name="active_set_add_load">Added load</string>
+    <string name="active_set_additional_weight">Added load (+kg)</string>
     <string name="active_set_assistance_weight">Assistance (kg)</string>
     <string name="active_set_pace">Pace %1$s /km</string>
     <string name="rest_timer_preset_seconds">%1$d s</string>

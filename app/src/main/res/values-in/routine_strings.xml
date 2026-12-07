@@ -75,8 +75,8 @@
     <string name="routine_save_unknown">Hasil penyimpanan belum diketahui. Perubahan dikunci. Coba lagi akan memeriksa permintaan yang persis sama.</string>
     <string name="routine_exercise_unavailable">Gerakan ini tidak lagi tersedia. Hapus gerakan sebelum menyimpan rutinitas.</string>
     <string name="routine_tracking_mode">Mode pencatatan</string>
-    <string name="routine_tracking_weight_reps">Beban eksternal dan repetisi</string>
-    <string name="routine_tracking_bodyweight_reps">Repetisi bodyweight</string>
+    <string name="routine_tracking_weight_reps">Beban eksternal + repetisi</string>
+    <string name="routine_tracking_bodyweight_reps">Beban badan + repetisi</string>
     <string name="routine_tracking_assisted_reps">Bantuan dan repetisi</string>
     <string name="routine_tracking_reps_only">Repetisi saja</string>
     <string name="routine_tracking_duration">Waktu saja</string>
@@ -88,7 +88,7 @@
     <string name="exercise_modality_isometric">Isometrik</string>
     <string name="exercise_modality_cardio">Kardio</string>
     <string name="exercise_modality_conditioning">Kondisioning</string>
-    <string name="active_set_add_load">Tambah beban</string>
+    <string name="active_set_add_load">Beban tambahan</string>
     <string name="active_set_additional_weight">Beban tambahan (+kg)</string>
     <string name="active_set_assistance_weight">Bantuan (kg)</string>
     <string name="active_set_pace">Pace %1$s /km</string>

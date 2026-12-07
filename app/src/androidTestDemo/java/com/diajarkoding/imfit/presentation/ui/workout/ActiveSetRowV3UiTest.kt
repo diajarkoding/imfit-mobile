@@ -119,20 +119,18 @@ class ActiveSetRowV3UiTest {
         rule.onNodeWithContentDescription("Undo completion of Bench set 1").assertDoesNotExist()
     }
 
-    @Test fun restDialogCanBePausedAndResumedAndFreezesTheOtherControlsWhilePaused() {
+    @Test fun restDialogHasNoPauseToggleAndFreezesControlsWhenSessionPaused() {
         val paused = mutableStateOf(false)
-        var toggles = 0
         rule.setContent {
             WorkoutTestEnvironment(indonesian = false) {
                 RestTimerCountdownDialog(remainingSeconds = 42, exerciseName = "Plank", onExtend = {}, onDismiss = {}, onReduce = {},
-                    totalSeconds = 90f, isPaused = paused.value, onPauseToggle = { toggles++; paused.value = !paused.value })
+                    totalSeconds = 90f, isPaused = paused.value)
             }
         }
-        rule.onNodeWithTag("rest_pause_toggle").assertIsEnabled().assertTextContains("Pause")
+        rule.onNodeWithTag("rest_pause_toggle").assertDoesNotExist()
         rule.onNodeWithText("Skip").assertIsEnabled()
-        rule.onNodeWithTag("rest_pause_toggle").performClick()
-        rule.runOnIdle { assertEquals(1, toggles) }
-        rule.onNodeWithTag("rest_pause_toggle").assertTextContains("Resume")
+        rule.runOnIdle { paused.value = true }
+        rule.onNodeWithTag("rest_pause_toggle").assertDoesNotExist()
         rule.onNodeWithText("Paused").assertExists()
         rule.onNodeWithText("Skip").assertIsNotEnabled()
         rule.onNodeWithText("0:42").assertExists() // frozen remaining, not a restarted target

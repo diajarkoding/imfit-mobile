@@ -1206,8 +1206,7 @@ internal fun RestTimerCountdownDialog(
     onDismiss: () -> Unit,
     onReduce: () -> Unit,
     totalSeconds: Float = 0f,
-    isPaused: Boolean = false,
-    onPauseToggle: (() -> Unit)? = null
+    isPaused: Boolean = false
 ) {
     val colors = IMFITColors.training
     IMFITPlatformDialog(onDismissRequest = {}, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -1329,20 +1328,6 @@ internal fun RestTimerCountdownDialog(
                         )
                     }
 
-                }
-                if (onPauseToggle != null) {
-                    OutlinedButton(
-                        onClick = onPauseToggle,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("rest_pause_toggle"),
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, colors.primary),
-                        colors = ButtonDefaults.outlinedButtonColors(containerColor = colors.raised, contentColor = colors.primary)
-                    ) {
-                        Text(
-                            text = stringResource(if (isPaused) R.string.rest_resume_action else R.string.rest_pause_action),
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
                 }
                 Button(
                     onClick = onDismiss,

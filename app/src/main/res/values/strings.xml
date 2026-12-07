@@ -463,8 +463,6 @@
     <string name="active_metric_speed">Speed (km/h)</string>
     <string name="active_metric_laps">Lap / Rep</string>
     <string name="active_metric_incline">Incline (%)</string>
-    <string name="rest_pause_action">Pause</string>
-    <string name="rest_resume_action">Resume</string>
     <string name="rest_paused_label">Paused</string>
     <string name="error_exercise_remove">Unable to remove exercise</string>
     <string name="error_exercise_add">Unable to add exercises</string>

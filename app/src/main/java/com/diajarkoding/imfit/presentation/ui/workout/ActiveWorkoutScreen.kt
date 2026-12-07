@@ -215,10 +215,7 @@ fun ActiveWorkoutScreen(
             onReduce = viewModel::reduceRest,
             onDismiss = { viewModel.skipRestTimer() },
             totalSeconds = restState?.let { it.totalDurationMs / 1000f } ?: 0f,
-            isPaused = state.isRestPaused,
-            onPauseToggle = if (state.session?.schemaVersion == 3) {
-                { if (state.isRestPaused) viewModel.resumeWorkout() else viewModel.pauseWorkout() }
-            } else null
+            isPaused = state.isRestPaused
         )
     }
 

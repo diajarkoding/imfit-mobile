@@ -460,8 +460,6 @@
     <string name="active_metric_speed">Kecepatan (km/h)</string>
     <string name="active_metric_laps">Lap / Rep</string>
     <string name="active_metric_incline">Incline (%)</string>
-    <string name="rest_pause_action">Jeda</string>
-    <string name="rest_resume_action">Lanjutkan</string>
     <string name="rest_paused_label">Dijeda</string>
     <string name="error_exercise_remove">Tidak dapat menghapus gerakan</string>
     <string name="error_exercise_add">Tidak dapat menambahkan gerakan</string>

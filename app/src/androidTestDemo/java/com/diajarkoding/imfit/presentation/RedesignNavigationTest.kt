@@ -181,8 +181,9 @@ class RedesignNavigationTest {
                 }) }
                 requireNotNull(repository.finishWorkout())
             }
+            // The card is clickable, so its children are merged into the tagged node.
             val inLastWorkoutCard = androidx.compose.ui.test.hasText(name) and
-                androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("home_last_workout_card"))
+                androidx.compose.ui.test.hasTestTag("home_last_workout_card")
             rule.waitUntil(5_000) { rule.onAllNodes(inLastWorkoutCard).fetchSemanticsNodes().isNotEmpty() }
             rule.onNode(inLastWorkoutCard).assertIsDisplayed()
         } finally { runBlocking { repository.cancelWorkout(); deleteFixture(ports.routines(), template.id) } }

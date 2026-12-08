@@ -28,4 +28,9 @@
     <string name="workout_history_retry_action">Coba lagi</string>
     <string name="workout_history_banner_error_title">Pembaruan riwayat gagal</string>
     <string name="workout_history_banner_error_message">Data yang sudah dimuat tetap ditampilkan.</string>
+    <string name="workout_history_delete_action">Hapus sesi</string>
+    <string name="workout_history_delete_title">Hapus sesi ini?</string>
+    <string name="workout_history_delete_message">Sesi ini beserta set-nya akan dihapus dari riwayat dan progres Anda. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="workout_history_delete_error">Sesi gagal dihapus. Periksa koneksi lalu coba lagi.</string>
+    <string name="workout_history_deleted">Sesi dihapus</string>
 </resources>

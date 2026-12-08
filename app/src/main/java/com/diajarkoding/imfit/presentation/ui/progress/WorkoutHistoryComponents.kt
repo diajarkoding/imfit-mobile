@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +48,7 @@ import com.diajarkoding.imfit.domain.model.WorkoutLog
 import com.diajarkoding.imfit.domain.model.TrackingType
 import com.diajarkoding.imfit.presentation.components.common.CalendarMonth
 import com.diajarkoding.imfit.presentation.components.common.CheckCircle
+import com.diajarkoding.imfit.presentation.components.common.Delete
 import com.diajarkoding.imfit.presentation.components.common.FitnessCenter
 import com.diajarkoding.imfit.presentation.components.common.Symbols
 import com.diajarkoding.imfit.presentation.components.common.Timer
@@ -366,7 +368,8 @@ internal fun WorkoutHistorySessionCard(
     totalWorkouts: Int,
     locale: Locale,
     stacked: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onDelete: (() -> Unit)? = null
 ) {
     val colors = IMFITColors.training
     Surface(
@@ -495,6 +498,19 @@ internal fun WorkoutHistorySessionCard(
                             HorizontalDivider(color = colors.border)
                         }
                     }
+                }
+            }
+            if (onDelete != null) {
+                TextButton(
+                    onClick = onDelete,
+                    modifier = Modifier
+                        .align(Alignment.End)
+                        .heightIn(min = 48.dp)
+                        .testTag("workout_history_delete_$workoutNumber")
+                ) {
+                    Icon(Symbols.Default.Delete, null, tint = colors.error, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.workout_history_delete_action), color = colors.error)
                 }
             }
         }

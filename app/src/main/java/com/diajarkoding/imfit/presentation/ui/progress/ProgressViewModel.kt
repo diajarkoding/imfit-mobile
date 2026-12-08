@@ -66,7 +66,7 @@ internal fun ProgressState.reduce(load: ProgressHistoryLoad, avatarUrl: String?)
 
 @HiltViewModel
 class ProgressViewModel @Inject constructor(
-    workoutRepository: WorkoutRepository,
+    private val workoutRepository: WorkoutRepository,
     private val authRepository: AuthRepository,
     refresher: RemoteWorkoutRefresher,
     readPolicy: ReadPolicy
@@ -138,6 +138,15 @@ class ProgressViewModel @Inject constructor(
                 _state.update { it.copy(isLoading = false, hasError = true) }
             }
         }
+    }
+
+    suspend fun deleteWorkoutLog(logId: String): Boolean = try {
+        workoutRepository.deleteWorkoutLog(logId)
+        true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        false
     }
 
     /** Retry after a failed (server-first) load. */

@@ -28,4 +28,9 @@
     <string name="workout_history_retry_action">Try again</string>
     <string name="workout_history_banner_error_title">History update failed</string>
     <string name="workout_history_banner_error_message">Previously loaded workouts remain visible.</string>
+    <string name="workout_history_delete_action">Delete session</string>
+    <string name="workout_history_delete_title">Delete this session?</string>
+    <string name="workout_history_delete_message">This session and its sets will be removed from your history and progress. This action cannot be undone.</string>
+    <string name="workout_history_delete_error">Couldn't delete the session. Check your connection and try again.</string>
+    <string name="workout_history_deleted">Session deleted</string>
 </resources>

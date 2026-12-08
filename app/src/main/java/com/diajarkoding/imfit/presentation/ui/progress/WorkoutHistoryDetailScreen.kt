@@ -12,10 +12,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -32,10 +39,14 @@ import com.diajarkoding.imfit.domain.model.ExerciseLog
 import com.diajarkoding.imfit.domain.model.MuscleCategory
 import com.diajarkoding.imfit.domain.model.WorkoutLog
 import com.diajarkoding.imfit.domain.model.WorkoutSet
+import com.diajarkoding.imfit.presentation.components.common.Delete
 import com.diajarkoding.imfit.presentation.components.common.RoutineAppBar
+import com.diajarkoding.imfit.presentation.components.common.RoutineDialog
+import com.diajarkoding.imfit.presentation.components.common.Symbols
 import com.diajarkoding.imfit.theme.IMFITColors
 import com.diajarkoding.imfit.theme.IMFITSpacing
 import com.diajarkoding.imfit.theme.IMFITTheme
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.Locale
 
@@ -56,7 +67,8 @@ fun WorkoutHistoryDetailScreen(
         localDate = localDate,
         state = state,
         onNavigateBack = onNavigateBack,
-        onRetry = viewModel::loadData
+        onRetry = viewModel::loadData,
+        onDeleteWorkout = viewModel::deleteWorkoutLog
     )
 }
 
@@ -67,9 +79,16 @@ internal fun WorkoutHistoryDetailScreenContent(
     state: ProgressState,
     onNavigateBack: () -> Unit,
     onRetry: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onDeleteWorkout: suspend (String) -> Boolean = { true }
 ) {
     val colors = IMFITColors.training
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+    var pendingDeleteId by rememberSaveable { mutableStateOf<String?>(null) }
+    var deleting by remember { mutableStateOf(false) }
+    var deleteFailed by remember { mutableStateOf(false) }
+    val deletedMessage = stringResource(R.string.workout_history_deleted)
     val locale = LocalConfiguration.current.locales[0] ?: Locale.ROOT
     val workouts = state.workoutLogsByDate[localDate] ?: emptyList()
     val presentation = workoutHistoryPresentation(
@@ -78,10 +97,38 @@ internal fun WorkoutHistoryDetailScreenContent(
         hasError = state.hasError
     )
 
+    pendingDeleteId?.let { deleteId ->
+        RoutineDialog(
+            title = stringResource(R.string.workout_history_delete_title),
+            message = stringResource(R.string.workout_history_delete_message),
+            icon = Symbols.Default.Delete,
+            confirmText = stringResource(R.string.action_delete),
+            onConfirm = {
+                deleting = true
+                deleteFailed = false
+                scope.launch {
+                    val deleted = onDeleteWorkout(deleteId)
+                    deleting = false
+                    if (deleted) {
+                        pendingDeleteId = null
+                        snackbarHostState.showSnackbar(deletedMessage)
+                    } else {
+                        deleteFailed = true
+                    }
+                }
+            },
+            onDismiss = { pendingDeleteId = null; deleteFailed = false },
+            processing = deleting,
+            destructive = true,
+            errorMessage = if (deleteFailed) stringResource(R.string.workout_history_delete_error) else null
+        )
+    }
+
     Scaffold(
         modifier = modifier,
         containerColor = colors.background,
         contentWindowInsets = WindowInsets.navigationBars,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             RoutineAppBar(
                 title = stringResource(R.string.workout_history_app_bar_title),
@@ -165,7 +212,11 @@ internal fun WorkoutHistoryDetailScreenContent(
                                 workoutNumber = index + 1,
                                 totalWorkouts = presentation.workouts.size,
                                 locale = locale,
-                                stacked = stacked
+                                stacked = stacked,
+                                onDelete = {
+                                    deleteFailed = false
+                                    pendingDeleteId = workoutLog.id
+                                }
                             )
                         }
                     }

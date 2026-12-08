@@ -25,6 +25,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
@@ -63,6 +64,8 @@ class WorkoutHistoryDetailScreenTest {
     private val scene = mutableStateOf(Scene())
     private var backCalls = 0
     private var retryCalls = 0
+    private val deletedIds = mutableListOf<String>()
+    private var deleteResult = true
 
     @Test fun pencilReferenceMatrixRendersAllEightStates() {
         show()
@@ -150,6 +153,29 @@ class WorkoutHistoryDetailScreenTest {
         rule.onAllNodesWithText("Sesi 1 dari 1").assertCountEquals(0)
     }
 
+    @Test fun deleteRequiresConfirmationAndReportsFailureThenSuccess() {
+        show()
+        rule.onNodeWithTag("workout_history_delete_1").performScrollTo().performClick()
+        rule.onNodeWithText(localized(R.string.workout_history_delete_title)).assertIsDisplayed()
+        rule.runOnIdle { assertTrue(deletedIds.isEmpty()) }
+
+        rule.onNodeWithText(localized(R.string.action_cancel)).performClick()
+        rule.onAllNodesWithText(localized(R.string.workout_history_delete_title)).assertCountEquals(0)
+        rule.runOnIdle { assertTrue(deletedIds.isEmpty()) }
+
+        rule.runOnIdle { deleteResult = false }
+        rule.onNodeWithTag("workout_history_delete_1").performScrollTo().performClick()
+        rule.onNodeWithText(localized(R.string.action_delete)).performClick()
+        rule.onNodeWithText(localized(R.string.workout_history_delete_error)).assertIsDisplayed()
+        rule.runOnIdle { assertEquals(listOf(session1.id), deletedIds) }
+
+        rule.runOnIdle { deleteResult = true }
+        rule.onNodeWithText(localized(R.string.action_delete)).performClick()
+        rule.onNodeWithText(localized(R.string.workout_history_deleted)).assertIsDisplayed()
+        rule.onAllNodesWithText(localized(R.string.workout_history_delete_title)).assertCountEquals(0)
+        rule.runOnIdle { assertEquals(listOf(session1.id, session1.id), deletedIds) }
+    }
+
     private fun show() {
         rule.runOnUiThread { rule.activity.enableEdgeToEdge() }
         rule.setContent { Fixture() }
@@ -183,7 +209,11 @@ class WorkoutHistoryDetailScreenTest {
                         localDate = value.date,
                         state = value.state,
                         onNavigateBack = { backCalls++ },
-                        onRetry = { retryCalls++ }
+                        onRetry = { retryCalls++ },
+                        onDeleteWorkout = { id ->
+                            deletedIds += id
+                            deleteResult
+                        }
                     )
                 }
             }

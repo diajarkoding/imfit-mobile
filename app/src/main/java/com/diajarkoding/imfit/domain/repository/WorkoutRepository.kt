@@ -37,6 +37,7 @@ interface WorkoutRepository {
     fun observeLastWorkoutLog(userId: String): Flow<WorkoutLog?> = flow { emit(getLastWorkoutLog(userId)) }
     suspend fun getWorkoutLogs(userId: String): List<WorkoutLog>
     suspend fun getWorkoutLogById(logId: String): WorkoutLog?
+    suspend fun deleteWorkoutLog(logId: String) { throw UnsupportedOperationException() }
     fun observeWorkoutLog(logId: String): Flow<WorkoutLog?> = flow { emit(getWorkoutLogById(logId)) }
 
     /** Observes whether a finished log has been uploaded to the server. */

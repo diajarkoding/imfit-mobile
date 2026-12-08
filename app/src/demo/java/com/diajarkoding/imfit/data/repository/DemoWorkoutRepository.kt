@@ -132,6 +132,10 @@ class DemoWorkoutRepository @Inject constructor(
     override suspend fun getWorkoutLogs(userId: String): List<WorkoutLog> =
         FakeWorkoutDataSource.getWorkoutLogs(userId)
 
+    override suspend fun deleteWorkoutLog(logId: String) {
+        if (FakeWorkoutDataSource.deleteWorkoutLog(logId)) historyRevision.value++
+    }
+
     override suspend fun getWorkoutLogById(logId: String): WorkoutLog? =
         FakeWorkoutDataSource.getWorkoutLogById(logId)
 

@@ -299,6 +299,10 @@ object FakeWorkoutDataSource {
         return workoutLogs.filter { it.userId == userId }.sortedByDescending { it.date }
     }
 
+    fun deleteWorkoutLog(logId: String): Boolean {
+        return workoutLogs.removeAll { it.id == logId }
+    }
+
     fun getWorkoutLogById(logId: String): WorkoutLog? {
         return workoutLogs.find { it.id == logId }
     }

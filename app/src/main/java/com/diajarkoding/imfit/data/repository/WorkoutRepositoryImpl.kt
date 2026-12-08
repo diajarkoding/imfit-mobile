@@ -122,7 +122,9 @@ class WorkoutRepositoryImpl @Inject constructor(
             try {
                 val remoteDto = source.fetchLatestCompletedWorkoutLog(userId)
                 ensureActiveOwner(userId)
-                val remoteDomain = remoteDto?.takeIf { it.userId == userId && it.deletedAt == null }
+                val remoteDomain = remoteDto
+                    ?.takeIf { it.userId == userId && it.deletedAt == null }
+                    ?.takeIf { workoutLogDao.getWorkoutLogById(it.id)?.deletedAt == null }
                     ?.let { importRemoteWorkoutLogSnapshot(userId, it) }
                 val localLast = getLastWorkoutLog(userId)
                 val merged = when {
@@ -534,11 +536,21 @@ class WorkoutRepositoryImpl @Inject constructor(
 
     override suspend fun getWorkoutLogById(logId: String): WorkoutLog? {
         return try {
-            val logEntity = workoutLogDao.getWorkoutLogById(logId) ?: return null
+            val logEntity = workoutLogDao.getWorkoutLogById(logId)?.takeIf { it.deletedAt == null } ?: return null
             mapWorkoutLogEntityToDomain(logEntity)
         } catch (e: Exception) {
             Log.e("WorkoutRepository", "Error fetching workout log from local: ${e.message}", e)
             throw e
+        }
+    }
+
+    override suspend fun deleteWorkoutLog(logId: String): Unit = lifecycleMutex.withLock {
+        withContext(Dispatchers.IO) {
+            val entity = workoutLogDao.getWorkoutLogById(logId) ?: return@withContext
+            ensureActiveOwner(entity.userId)
+            if (entity.deletedAt != null) return@withContext
+            database.withTransaction { workoutLogDao.softDeleteLog(logId) }
+            syncScheduler.enqueue(entity.userId)
         }
     }
 

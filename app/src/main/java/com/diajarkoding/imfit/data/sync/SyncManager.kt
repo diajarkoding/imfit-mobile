@@ -11,6 +11,7 @@ import com.diajarkoding.imfit.data.remote.dto.ExerciseDto
 import com.diajarkoding.imfit.data.remote.dto.toEntity
 import com.diajarkoding.imfit.data.local.entity.WorkoutLogEntity
 import com.diajarkoding.imfit.data.local.database.IMFITDatabase
+import com.diajarkoding.imfit.data.local.sync.PendingOperation
 import com.diajarkoding.imfit.data.local.sync.SyncStatus
 import com.diajarkoding.imfit.data.remote.ImfitAggregateRemoteDataSource
 import com.diajarkoding.imfit.domain.model.ExerciseInputDefaults
@@ -345,6 +346,10 @@ class SyncManager @Inject constructor(
      */
     private suspend fun syncWorkoutAggregate(log: WorkoutLogEntity) {
         val operation = log.pendingOperation ?: return
+        if (operation == PendingOperation.DELETE.name) {
+            syncWorkoutDeletion(log, operation)
+            return
+        }
         val exerciseLogs = exerciseLogDao.getExerciseLogsByWorkoutLogId(log.id)
         val workoutSets = workoutSetDao.getSetsByWorkoutLogId(log.id)
         
@@ -373,6 +378,24 @@ class SyncManager @Inject constructor(
             Log.e(TAG, "Aggregate sync failed for workout ${log.id}: ${e.message}", e)
             if (e is io.github.jan.supabase.exceptions.RestException) {
                 // Server validation rejected: retain local workout in Room, classify as SYNC_FAILED
+                database.withTransaction {
+                    workoutLogDao.updateSyncStatus(log.id, SyncStatus.SYNC_FAILED.name)
+                }
+            }
+            throw e
+        }
+    }
+
+    private suspend fun syncWorkoutDeletion(log: WorkoutLogEntity, operation: String) {
+        try {
+            aggregateRemoteDataSource.deleteWorkout(log.id)
+            database.withTransaction {
+                workoutLogDao.markAsSyncedIfUnchanged(log.id, log.updatedAt, operation)
+            }
+            Log.d(TAG, "Deletion synced for workout: ${log.id}")
+        } catch (e: Exception) {
+            Log.e(TAG, "Deletion sync failed for workout ${log.id}: ${e.message}", e)
+            if (e is io.github.jan.supabase.exceptions.RestException) {
                 database.withTransaction {
                     workoutLogDao.updateSyncStatus(log.id, SyncStatus.SYNC_FAILED.name)
                 }

@@ -50,6 +50,12 @@ class ImfitAggregateRemoteDataSource(
         )
         .decodeAs()
 
+    suspend fun deleteWorkout(workoutId: String) {
+        supabase.postgrest.rpc("delete_workout_log", buildJsonObject {
+            put("p_workout_id", workoutId)
+        })
+    }
+
     /** Owner-scoped atomic history pages; authenticated table reads are disabled. */
     suspend fun getWorkoutPage(afterId: String? = null, limit: Int = 25): JsonObject =
         supabase.postgrest.rpc("get_workout_sync_page", buildJsonObject {

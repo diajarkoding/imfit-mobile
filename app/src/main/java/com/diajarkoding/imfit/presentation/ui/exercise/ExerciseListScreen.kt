@@ -10,6 +10,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -39,9 +40,10 @@ fun ExerciseListScreen(
     onNavigateBack: () -> Unit,
     viewModel: ExerciseBrowserViewModel = hiltViewModel()
 ) {
-    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
+    val category = remember(categoryName) { ExerciseCategory.fromRoute(categoryName) }
+    LaunchedEffect(category) { viewModel.load(category) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    ExerciseListContent(ExerciseCategory.fromRoute(categoryName), state, onNavigateBack, viewModel::setQuery, viewModel::refresh)
+    ExerciseListContent(category, state, onNavigateBack, viewModel::setQuery, viewModel::retry)
 }
 
 /** Read-only catalog: unlike the picker, rows do not select or navigate to a detail page. */

@@ -253,3 +253,5 @@ out/
 *.pid
 *.seed
 *.pid.lock
+keystore.properties
+*.jks

@@ -31,6 +31,6 @@
     <string name="workout_history_delete_action">Delete session</string>
     <string name="workout_history_delete_title">Delete this session?</string>
     <string name="workout_history_delete_message">This session and its sets will be removed from your history and progress. This action cannot be undone.</string>
-    <string name="workout_history_delete_error">Couldn't delete the session. Check your connection and try again.</string>
+    <string name="workout_history_delete_error">The session could not be deleted. Check your connection and try again.</string>
     <string name="workout_history_deleted">Session deleted</string>
 </resources>

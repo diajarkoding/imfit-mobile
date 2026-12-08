@@ -21,6 +21,8 @@ import com.diajarkoding.imfit.domain.model.ExerciseLog
 import com.diajarkoding.imfit.domain.model.ExerciseInputDefaults
 import com.diajarkoding.imfit.domain.model.HomeRemoteReadResult
 import com.diajarkoding.imfit.domain.model.inputDefaults
+import com.diajarkoding.imfit.domain.model.MAX_REST_SECONDS
+import com.diajarkoding.imfit.domain.model.MIN_REST_SECONDS
 import com.diajarkoding.imfit.domain.model.MuscleCategory
 import com.diajarkoding.imfit.domain.model.WorkoutLog
 import com.diajarkoding.imfit.domain.model.WorkoutLogSyncStatus
@@ -495,7 +497,7 @@ class WorkoutRepositoryImpl @Inject constructor(
     }
 
     override suspend fun updateSessionRestOverride(seconds: Int) {
-        require(seconds in 1..86_399) { "Rest duration must be between 1 second and 23:59:59" }
+        require(seconds in MIN_REST_SECONDS..MAX_REST_SECONDS) { "Rest duration must be between 1 and 600 seconds" }
         withContext(Dispatchers.IO) { sessionMutex.withLock {
             val userId = checkNotNull(authRepository.getLocalUserId()) { "Authentication required" }
             database.withTransaction {

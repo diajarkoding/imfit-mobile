@@ -1,6 +1,8 @@
 package com.diajarkoding.imfit.data.repository
 
 import com.diajarkoding.imfit.data.local.FakeWorkoutDataSource
+import com.diajarkoding.imfit.domain.model.MAX_REST_SECONDS
+import com.diajarkoding.imfit.domain.model.MIN_REST_SECONDS
 import com.diajarkoding.imfit.domain.model.SetMeasurement
 import com.diajarkoding.imfit.domain.model.HomeRemoteReadResult
 import com.diajarkoding.imfit.domain.model.ExerciseInputDefaults
@@ -121,7 +123,7 @@ class DemoWorkoutRepository @Inject constructor(
     }
 
     override suspend fun updateSessionRestOverride(seconds: Int) {
-        require(seconds in 1..86_399) { "Rest duration must be between 1 second and 23:59:59" }
+        require(seconds in MIN_REST_SECONDS..MAX_REST_SECONDS) { "Rest duration must be between 1 and 600 seconds" }
         sessionRestOverride = seconds
     }
 

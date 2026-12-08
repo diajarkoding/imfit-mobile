@@ -38,7 +38,6 @@
     <!-- Rest Timer Settings & Countdown -->
     <string name="rest_timer_scope_desc">Duration applies to this entire session.</string>
     <string name="rest_timer_remaining_label">Remaining time</string>
-    <string name="rest_timer_unit_hours">Hours</string>
     <string name="rest_timer_unit_minutes">Minutes</string>
     <string name="rest_timer_unit_seconds">Seconds</string>
     <string name="rest_timer_minus_30">−30 seconds</string>

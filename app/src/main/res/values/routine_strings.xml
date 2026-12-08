@@ -92,7 +92,6 @@
     <string name="active_set_additional_weight">Added load (+kg)</string>
     <string name="active_set_assistance_weight">Assistance (kg)</string>
     <string name="active_set_pace">Pace %1$s /km</string>
-    <string name="rest_timer_preset_seconds">%1$d s</string>
     <string name="routine_target_reps">%1$d × %2$s reps</string>
     <string name="routine_target_duration">%1$d × %2$s s</string>
     <string name="routine_target_distance_duration">%1$d × %2$s s · %3$s m</string>

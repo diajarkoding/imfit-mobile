@@ -34,7 +34,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -75,6 +74,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import com.diajarkoding.imfit.R
 import com.diajarkoding.imfit.domain.model.ExerciseLog
+import com.diajarkoding.imfit.domain.model.MAX_REST_SECONDS
 import com.diajarkoding.imfit.domain.model.SetMeasurement
 import com.diajarkoding.imfit.domain.model.TrackingType
 import com.diajarkoding.imfit.presentation.components.common.Add
@@ -102,7 +102,7 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 import java.text.NumberFormat
 
-private val restTimerPresets = listOf(30, 60, 90, 120)
+private const val MAX_REST_MINUTES = MAX_REST_SECONDS / 60
 
 @Composable
 internal fun ActiveWorkoutTopBar(
@@ -874,11 +874,10 @@ internal fun RestTimerConfigDialog(
     onConfirm: (Int) -> Unit
 ) {
     val colors = IMFITColors.training
-    val initialHours = currentRestSeconds / 3600
-    val initialMinutes = (currentRestSeconds % 3600) / 60
-    val initialSeconds = currentRestSeconds % 60
+    val initialTotal = currentRestSeconds.coerceIn(1, MAX_REST_SECONDS)
+    val initialMinutes = initialTotal / 60
+    val initialSeconds = initialTotal % 60
 
-    var hours by rememberSaveable { mutableIntStateOf(initialHours) }
     var minutes by rememberSaveable { mutableIntStateOf(initialMinutes) }
     var seconds by rememberSaveable { mutableIntStateOf(initialSeconds) }
     var draftSoundEnabled by rememberSaveable { mutableStateOf(soundEnabled) }
@@ -914,21 +913,6 @@ internal fun RestTimerConfigDialog(
                     style = MaterialTheme.typography.bodySmall
                 )
 
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    restTimerPresets.forEach { preset ->
-                        FilterChip(
-                            selected = hours * 3600 + minutes * 60 + seconds == preset,
-                            onClick = {
-                                hours = 0
-                                minutes = preset / 60
-                                seconds = preset % 60
-                            },
-                            modifier = Modifier.testTag("rest_preset_$preset"),
-                            label = { Text(stringResource(R.string.rest_timer_preset_seconds, preset)) }
-                        )
-                    }
-                }
-
                 Text(
                     text = stringResource(R.string.rest_duration_label),
                     color = colors.text,
@@ -936,7 +920,6 @@ internal fun RestTimerConfigDialog(
                     fontWeight = FontWeight.Medium
                 )
 
-                // Wheel pickers
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -944,24 +927,19 @@ internal fun RestTimerConfigDialog(
                 ) {
                     Box(Modifier.weight(1f)) {
                         WheelPickerColumn(
-                            value = hours,
-                            range = 0..23,
-                            unit = stringResource(R.string.rest_timer_unit_hours),
-                            onValueChange = { hours = it }
-                        )
-                    }
-                    Box(Modifier.weight(1f)) {
-                        WheelPickerColumn(
                             value = minutes,
-                            range = 0..59,
+                            range = 0..MAX_REST_MINUTES,
                             unit = stringResource(R.string.rest_timer_unit_minutes),
-                            onValueChange = { minutes = it }
+                            onValueChange = {
+                                minutes = it
+                                if (it == MAX_REST_MINUTES) seconds = 0
+                            }
                         )
                     }
                     Box(Modifier.weight(1f)) {
                         WheelPickerColumn(
                             value = seconds,
-                            range = 0..59,
+                            range = if (minutes == MAX_REST_MINUTES) 0..0 else 0..59,
                             unit = stringResource(R.string.rest_timer_unit_seconds),
                             onValueChange = { seconds = it }
                         )
@@ -1044,11 +1022,11 @@ internal fun RestTimerConfigDialog(
                 }, primary = {
                     Button(
                         onClick = {
-                            val total = hours * 3600 + minutes * 60 + seconds
                             onSoundChange(draftSoundEnabled)
                             onVibrationChange(draftVibrationEnabled)
-                            onConfirm(if (total > 0) total else 60)
+                            onConfirm(minutes * 60 + seconds)
                         },
+                        enabled = minutes * 60 + seconds in 1..MAX_REST_SECONDS,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.buttonColors(

@@ -148,7 +148,7 @@ class ActiveSessionEditingTest {
                     runBlocking { repository.getActiveSession()?.exerciseLogs?.firstOrNull { it.exercise.id == exercise.id }?.sets?.single()?.isCompleted == true }
                 }
                 waitForText(text(R.string.action_skip))
-                val expectedRest = when (exercise) { push -> 60_000L; pull -> 90_000L; else -> 121_000L }
+                val expectedRest = when (exercise) { push -> 60_000L; pull -> 120_000L; else -> 121_000L }
                 assertEquals(expectedRest, ports.timer().state.value?.durationMs)
                 rule.onNodeWithText(text(R.string.action_skip)).performClick()
                 rule.waitUntil(5_000) {
@@ -157,9 +157,11 @@ class ActiveSessionEditingTest {
                 if (exercise == push || exercise == pull) {
                     rule.onNodeWithContentDescription(text(R.string.active_workout_rest_timer)).performClick()
                     rule.onNodeWithTag("rest_timer_config_dialog").assertIsDisplayed()
-                    for (preset in listOf(30, 60, 90, 120)) rule.onNodeWithTag("rest_preset_$preset").assertExists()
-                    val preset = if (exercise == push) 90 else 120
-                    rule.onNodeWithTag("rest_preset_$preset").performClick()
+                    rule.onNodeWithTag("rest_preset_60").assertDoesNotExist()
+                    if (exercise == push) {
+                        rule.onNodeWithContentDescription("2 " + text(R.string.rest_timer_unit_minutes)).performClick()
+                        rule.waitForIdle()
+                    }
                     if (exercise == pull) {
                         rule.onNodeWithContentDescription("1 " + text(R.string.rest_timer_unit_seconds)).performClick()
                         rule.waitForIdle()
@@ -167,7 +169,7 @@ class ActiveSessionEditingTest {
                     com.diajarkoding.imfit.presentation.ui.workout.captureWorkoutEvidence("v12-runtime-rest-config")
                     rule.onNodeWithText(text(R.string.action_save)).performScrollTo().performClick()
                     rule.waitUntil(5_000) {
-                        runBlocking { repository.getSessionRestOverride() == if (exercise == push) 90 else 121 }
+                        runBlocking { repository.getSessionRestOverride() == if (exercise == push) 120 else 121 }
                     }
                     if (exercise == push) {
                         rule.activityRule.scenario.recreate()

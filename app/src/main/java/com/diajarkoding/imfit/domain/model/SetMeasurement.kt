@@ -32,7 +32,7 @@ data class SetMeasurement(
         if (measurementVersion != 3 || !validTrackingMetadata(modality, type, trackingProfile, supportedMetrics)) return false
         if (additionalWeight != null || assistanceWeight != null) return false
         if (type == TrackingType.WEIGHT_REPS) {
-            return weightKg?.isTwoDecimalIn(0.0, 1000.0) == true && reps != null && reps in 1..1000 &&
+            return weightKg?.isTwoDecimalIn(0.01, 1000.0) == true && reps != null && reps in 1..1000 &&
                 durationSeconds == null && distanceMeters == null && caloriesKcal == null &&
                 speedKph == null && lapReps == null && inclinePercent == null
         }

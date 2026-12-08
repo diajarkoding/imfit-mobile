@@ -55,7 +55,9 @@ class MeasurementV3ContractTest {
 
     @Test fun v3CompletionUsesFrozenCapabilitiesAndPreservesNullVersusZero() {
         val zero = SetMeasurement(weightKg = 0.0, reps = 1, measurementVersion = 3)
-        assertTrue(zero.isCompleteEligible(TrackingType.WEIGHT_REPS, ExerciseModality.STRENGTH, null, emptyList()))
+        assertFalse(zero.isCompleteEligible(TrackingType.WEIGHT_REPS, ExerciseModality.STRENGTH, null, emptyList()))
+        assertTrue(zero.copy(weightKg = 0.01).isCompleteEligible(TrackingType.WEIGHT_REPS, ExerciseModality.STRENGTH, null, emptyList()))
+        assertTrue(zero.copy(weightKg = 60.0).isCompleteEligible(TrackingType.WEIGHT_REPS, ExerciseModality.STRENGTH, null, emptyList()))
         assertFalse(zero.copy(weightKg = null).isCompleteEligible(TrackingType.WEIGHT_REPS, ExerciseModality.STRENGTH, null, emptyList()))
         val duration = SetMeasurement(durationSeconds = 30, measurementVersion = 3)
         fun cardio(value: SetMeasurement) = value.isCompleteEligible(TrackingType.DURATION, ExerciseModality.CARDIO,

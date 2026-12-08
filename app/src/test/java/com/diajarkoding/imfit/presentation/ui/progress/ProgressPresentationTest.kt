@@ -10,6 +10,22 @@ class ProgressPresentationTest {
         start.toString(), "user", "workout", start.toEpochMilli(), start.toEpochMilli(), start.plusSeconds(3600).toEpochMilli(), volume,
         listOf(ExerciseLog(Exercise("ex", "Exercise", MuscleCategory.CHEST, ""), listOf(WorkoutSet(1, 10.0, 10, true), WorkoutSet(2, 10.0, 10, false)))))
 
+    @Test fun reloadAfterDataIsShownKeepsContentInsteadOfReturningToLoading() {
+        val loaded = ProgressState().reduce(ProgressHistoryLoad.Loaded(emptyList()), null)
+        assertFalse(loaded.isLoading)
+        assertTrue(loaded.hasLoaded)
+        val reloading = loaded.reduce(ProgressHistoryLoad.Loading, null)
+        assertFalse(reloading.isLoading)
+        assertTrue(ProgressState().reduce(ProgressHistoryLoad.Loading, null).isLoading)
+    }
+
+    @Test fun lostConnectionResetsLoadedSoRetryShowsLoadingAgain() {
+        val loaded = ProgressState().reduce(ProgressHistoryLoad.Loaded(emptyList()), null)
+        val offline = loaded.reduce(ProgressHistoryLoad.RequiresConnection, null)
+        assertFalse(offline.hasLoaded)
+        assertTrue(offline.reduce(ProgressHistoryLoad.Loading, null).isLoading)
+    }
+
     @Test fun volumeAndDurationUseTheSameCalendarMonthRatherThanWeekOrAllTime() {
         val zone = ZoneId.of("Asia/Jakarta")
         val now = ZonedDateTime.of(2026, 10, 13, 12, 0, 0, 0, zone).toInstant()

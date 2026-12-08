@@ -4,7 +4,9 @@ import com.diajarkoding.imfit.core.config.ReadPolicy
 import com.diajarkoding.imfit.data.sync.RemoteWorkoutRefresher
 import com.diajarkoding.imfit.domain.model.WorkoutLog
 import com.diajarkoding.imfit.domain.repository.WorkoutRepository
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -23,6 +25,9 @@ sealed interface ProgressHistoryLoad {
  *   and stop; on success observe Room, which is now the cache just filled from the server
  *   (plus local sessions still pending upload).
  */
+private const val HISTORY_SETTLE_MS = 200L
+
+@OptIn(FlowPreview::class)
 class ProgressHistoryLoader(
     private val workoutRepository: WorkoutRepository,
     private val refresher: RemoteWorkoutRefresher,
@@ -36,6 +41,6 @@ class ProgressHistoryLoader(
                 return@flow
             }
         }
-        emitAll(workoutRepository.observeWorkoutLogs(userId).map { ProgressHistoryLoad.Loaded(it) })
+        emitAll(workoutRepository.observeWorkoutLogs(userId).debounce(HISTORY_SETTLE_MS).map { ProgressHistoryLoad.Loaded(it) })
     }
 }

@@ -32,17 +32,19 @@ data class ProgressState(
     val workoutDates: Set<LocalDate> = emptySet(),
     val workoutLogsByDate: Map<LocalDate, List<WorkoutLog>> = emptyMap(),
     val isLoading: Boolean = true,
+    val hasLoaded: Boolean = false,
     val hasError: Boolean = false,
     /** Server-first read failed (offline/server error); no stale local history is shown. */
     val requiresConnection: Boolean = false
 )
 
 internal fun ProgressState.reduce(load: ProgressHistoryLoad, avatarUrl: String?): ProgressState = when (load) {
-    ProgressHistoryLoad.Loading -> copy(isLoading = true, hasError = false, requiresConnection = false)
+    ProgressHistoryLoad.Loading -> copy(isLoading = !hasLoaded, hasError = false, requiresConnection = false)
     ProgressHistoryLoad.RequiresConnection -> copy(
         workoutDates = emptySet(),
         workoutLogsByDate = emptyMap(),
         isLoading = false,
+        hasLoaded = false,
         hasError = false,
         requiresConnection = true
     )
@@ -55,6 +57,7 @@ internal fun ProgressState.reduce(load: ProgressHistoryLoad, avatarUrl: String?)
             workoutDates = byDate.keys,
             workoutLogsByDate = byDate,
             isLoading = false,
+            hasLoaded = true,
             hasError = false,
             requiresConnection = false
         )
@@ -101,7 +104,7 @@ class ProgressViewModel @Inject constructor(
     fun loadData() {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
-            _state.update { it.copy(isLoading = true, hasError = false, requiresConnection = false) }
+            _state.update { it.copy(isLoading = !it.hasLoaded, hasError = false, requiresConnection = false) }
 
             try {
                 authRepository.refreshProfile(force = false)
@@ -139,6 +142,11 @@ class ProgressViewModel @Inject constructor(
 
     /** Retry after a failed (server-first) load. */
     fun retry() = loadData()
+
+    fun onSyncCompleted() {
+        val current = _state.value
+        if (current.requiresConnection || current.hasError) loadData()
+    }
 
     private fun applyHistoryLoad(load: ProgressHistoryLoad) {
         _state.update { it.reduce(load, authRepository.userProfileState.value.resolvedAvatarUrl) }

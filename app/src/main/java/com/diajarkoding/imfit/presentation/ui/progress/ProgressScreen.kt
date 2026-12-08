@@ -30,7 +30,7 @@ fun ProgressScreen(
     viewModel: ProgressViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(refreshKey) { viewModel.loadData() }
+    LaunchedEffect(refreshKey) { viewModel.onSyncCompleted() }
     val now by produceState(initialValue = Instant.now()) {
         while (true) { value = Instant.now(); delay(60_000) }
     }

@@ -21,12 +21,15 @@ import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.postgrest.query.Columns
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -45,6 +48,9 @@ import javax.inject.Singleton
  * Handles offline-first pattern with automatic sync when connectivity is restored.
  * Exposes syncState for UI observation.
  */
+private const val NETWORK_SETTLE_MS = 1_500L
+
+@OptIn(FlowPreview::class)
 @Singleton
 class SyncManager @Inject constructor(
     private val networkMonitor: NetworkMonitor,
@@ -71,7 +77,7 @@ class SyncManager @Inject constructor(
     init {
         // Observe network changes and trigger sync when online
         scope.launch {
-            networkMonitor.networkStatus.collectLatest { isOnline ->
+            networkMonitor.networkStatus.debounce(NETWORK_SETTLE_MS).distinctUntilChanged().collectLatest { isOnline ->
                 if (isOnline) {
                     Log.d(TAG, "Network available, starting sync...")
                     _syncState.value = _syncState.value.copy(status = SyncState.SyncStatus.SYNCING)

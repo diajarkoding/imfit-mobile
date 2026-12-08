@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.diajarkoding.imfit.R
+import com.diajarkoding.imfit.presentation.components.common.IMFITLanguageSwitch
+import com.diajarkoding.imfit.presentation.components.common.IMFITThemeSwitch
 import com.diajarkoding.imfit.presentation.components.common.*
 import com.diajarkoding.imfit.presentation.ui.progress.ProgressState
 import com.diajarkoding.imfit.theme.*
@@ -115,12 +117,12 @@ internal fun ProfilePreferences(isDarkMode: Boolean, isIndonesian: Boolean, onTo
     ProfileCard {
         ProfilePreferenceRow(Symbols.Default.DarkMode, stringResource(R.string.profile_dark_mode_label), themeState,
             Modifier.testTag("profile_theme").toggleable(isDarkMode, role = Role.Switch, onValueChange = { onToggleTheme() })
-                .semantics { stateDescription = themeState }) { ProfileThemeIndicator(isDarkMode) }
+                .semantics { stateDescription = themeState }) { IMFITThemeSwitch(isDarkMode, trackTag = "profile_theme_track") }
         ProfileDivider()
         ProfilePreferenceRow(Symbols.Default.Language, stringResource(R.string.settings_language), languageState,
             Modifier.testTag("profile_language").toggleable(isIndonesian, role = Role.Switch, onValueChange = { onToggleLanguage() })
                 .semantics { stateDescription = languageState }) {
-            ProfileLanguageSelector(isIndonesian)
+            IMFITLanguageSwitch(isIndonesian, trackTag = "profile_language_track")
         }
     }
 }
@@ -136,74 +138,6 @@ private fun ProfilePreferenceRow(icon: ImageVector, title: String, subtitle: Str
             Text(subtitle, color = colors.muted, style = IMFITTypography.caption)
         }
         control()
-    }
-}
-
-@Composable
-private fun ProfileThemeIndicator(isDarkMode: Boolean) {
-    val colors = IMFITColors.training
-    val offset by animateDpAsState(if (isDarkMode) IMFITPreferenceSizes.thumbTravel else 0.dp,
-        animationSpec = tween(IMFITMotion.ThemeTransitionDurationMillis), label = "profile_theme_thumb")
-    // The containing row owns the switch semantics and the touch target.
-    Box(Modifier.width(IMFITPreferenceSizes.trackWidth).height(IMFITSizes.minimumInteractiveTarget), contentAlignment = Alignment.Center) {
-        Surface(Modifier.size(IMFITPreferenceSizes.trackWidth, IMFITPreferenceSizes.trackHeight).testTag("profile_theme_track").clearAndSetSemantics {}, shape = CircleShape,
-            color = if (isDarkMode) colors.primary else colors.raised,
-            border = BorderStroke(IMFITComponentSizes.border, if (isDarkMode) colors.primary else colors.border)) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
-                Surface(Modifier.padding(start = IMFITPreferenceSizes.thumbInset).offset { IntOffset(offset.roundToPx(), 0) }.size(IMFITPreferenceSizes.thumb), shape = CircleShape,
-                    color = if (isDarkMode) colors.onPrimary else colors.surface,
-                    border = BorderStroke(IMFITComponentSizes.border, if (isDarkMode) colors.onPrimary else colors.border)) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(if (isDarkMode) Symbols.Default.DarkMode else Symbols.Default.LightMode, null,
-                            Modifier.size(14.dp), tint = colors.primary)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ProfileLanguageSelector(isIndonesian: Boolean) {
-    val colors = IMFITColors.training
-    val offset by animateDpAsState(
-        targetValue = if (isIndonesian) 0.dp else IMFITPreferenceSizes.thumbTravel,
-        animationSpec = tween(IMFITMotion.ThemeTransitionDurationMillis),
-        label = "profile_language_thumb"
-    )
-    // The containing row owns the switch semantics and the touch target.
-    Box(
-        modifier = Modifier
-            .width(IMFITPreferenceSizes.trackWidth)
-            .height(IMFITSizes.minimumInteractiveTarget),
-        contentAlignment = Alignment.Center
-    ) {
-        Surface(
-            modifier = Modifier.size(IMFITPreferenceSizes.trackWidth, IMFITPreferenceSizes.trackHeight).testTag("profile_language_track").clearAndSetSemantics {},
-            shape = CircleShape,
-            color = colors.raised,
-            border = BorderStroke(IMFITComponentSizes.border, colors.border)
-        ) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
-                Surface(
-                    modifier = Modifier
-                        .padding(start = IMFITPreferenceSizes.thumbInset)
-                        .offset { IntOffset(offset.roundToPx(), 0) }
-                        .size(IMFITPreferenceSizes.thumb),
-                    shape = CircleShape,
-                    color = colors.primary,
-                    border = BorderStroke(IMFITComponentSizes.border, colors.primary)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = stringResource(if (isIndonesian) R.string.profile_option_id else R.string.profile_option_en),
-                            color = colors.onPrimary,
-                            style = IMFITTypography.caption.copy(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold)
-                        )
-                    }
-                }
-            }
-        }
     }
 }
 

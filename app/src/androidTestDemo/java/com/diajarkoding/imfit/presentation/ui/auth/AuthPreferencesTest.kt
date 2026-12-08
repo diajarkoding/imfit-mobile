@@ -20,7 +20,7 @@ import org.junit.Test
 class AuthPreferencesTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
 
-    @Test fun compactTrackKeepsSeparateAccessibleTargetsAt320AndLargeFont() {
+    @Test fun compactTrackFitsTheThumbAndKeepsAccessibleTargetsAt320AndLargeFont() {
         val dark = mutableStateOf(false)
         val indonesian = mutableStateOf(true)
         val fontScale = mutableStateOf(1f)
@@ -38,33 +38,42 @@ class AuthPreferencesTest {
                 for (scale in listOf(1f, 1.5f)) {
                     rule.runOnIdle { dark.value = isDark; indonesian.value = isIndonesian; fontScale.value = scale }
                     rule.onNodeWithTag("auth_language_track", useUnmergedTree = true)
-                        .assertWidthIsEqualTo(72.dp).assertHeightIsEqualTo(36.dp)
+                        .assertWidthIsEqualTo(66.dp).assertHeightIsEqualTo(36.dp)
                     rule.onNodeWithTag("auth_theme_track", useUnmergedTree = true)
-                        .assertWidthIsEqualTo(72.dp).assertHeightIsEqualTo(36.dp)
-                    for (tag in listOf("auth_language_id", "auth_language_en")) {
+                        .assertWidthIsEqualTo(66.dp).assertHeightIsEqualTo(36.dp)
+                    for (tag in listOf("auth_language", "auth_theme")) {
                         rule.onNodeWithTag(tag).assertIsDisplayed()
                             .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
                     }
-                    rule.onNodeWithTag(if (isIndonesian) "auth_language_id" else "auth_language_en").assertIsSelected()
+                    if (isIndonesian) rule.onNodeWithTag("auth_language").assertIsOff()
+                    else rule.onNodeWithTag("auth_language").assertIsOn()
+                    if (isDark) rule.onNodeWithTag("auth_theme").assertIsOn()
+                    else rule.onNodeWithTag("auth_theme").assertIsOff()
                 }
             }
         }
     }
 
-    @Test fun selectingCurrentLanguageIsStillANoOp() {
+    @Test fun languageAndThemeSwitchesToggleOnTap() {
         val indonesian = mutableStateOf(true)
-        var calls = 0
+        val dark = mutableStateOf(false)
+        var languageCalls = 0
+        var themeCalls = 0
         rule.setContent {
             IMFITTheme {
-                AuthPreferences(false, indonesian.value, {}, { calls++; indonesian.value = !indonesian.value })
+                AuthPreferences(
+                    dark.value, indonesian.value,
+                    { themeCalls++; dark.value = !dark.value },
+                    { languageCalls++; indonesian.value = !indonesian.value }
+                )
             }
         }
-        rule.onNodeWithTag("auth_language_id").performClick().assertIsSelected()
-        rule.runOnIdle { assertEquals(0, calls) }
-        rule.onNodeWithTag("auth_language_en").performClick().assertIsSelected()
-        rule.onNodeWithTag("auth_language_en").performClick().assertIsSelected()
-        rule.runOnIdle { assertEquals(1, calls) }
-        rule.onNodeWithTag("auth_language_id").performClick().assertIsSelected()
-        rule.runOnIdle { assertEquals(2, calls) }
+        rule.onNodeWithTag("auth_language").performClick().assertIsOn()
+        rule.onNodeWithTag("auth_language").performClick().assertIsOff()
+        rule.onNodeWithTag("auth_theme").performClick().assertIsOn()
+        rule.runOnIdle {
+            assertEquals(2, languageCalls)
+            assertEquals(1, themeCalls)
+        }
     }
 }

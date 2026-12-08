@@ -40,7 +40,8 @@ import com.diajarkoding.imfit.theme.IMFITColors
 import com.diajarkoding.imfit.theme.IMFITCornerRadius
 import com.diajarkoding.imfit.theme.IMFITSizes
 import com.diajarkoding.imfit.theme.IMFITSpacing
-import com.diajarkoding.imfit.theme.IMFITPreferenceSizes
+import com.diajarkoding.imfit.presentation.components.common.IMFITLanguageSwitch
+import com.diajarkoding.imfit.presentation.components.common.IMFITThemeSwitch
 
 internal val AuthControlShape = RoundedCornerShape(IMFITCornerRadius.small)
 
@@ -162,38 +163,14 @@ internal fun AuthRedirect(prompt: String, action: String, onClick: () -> Unit, e
 
 @Composable
 internal fun AuthPreferences(isDarkMode: Boolean, isIndonesian: Boolean, onToggleTheme: () -> Unit, onToggleLanguage: () -> Unit) {
-    val colors = IMFITColors.training
+    val languageState = stringResource(if (isIndonesian) R.string.settings_language_id else R.string.settings_language_en)
+    val themeState = stringResource(if (isDarkMode) R.string.settings_dark_mode_on else R.string.settings_dark_mode_off)
     Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically) {
-        // Compact visual track; separate 48 dp targets keep ID/EN easy to select.
-        Box(Modifier.size(IMFITPreferenceSizes.languageTouchWidth, IMFITSizes.minimumInteractiveTarget).selectableGroup(), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(IMFITPreferenceSizes.trackWidth, IMFITPreferenceSizes.trackHeight).testTag("auth_language_track").background(colors.raised, CircleShape))
-            Row(Modifier.fillMaxSize()) {
-                listOf("ID", "EN").forEachIndexed { index, label ->
-                    val selected = (index == 0) == isIndonesian
-                    val description = stringResource(if (index == 0) R.string.settings_language_id else R.string.settings_language_en)
-                    Box(Modifier.weight(1f).fillMaxHeight()
-                        .testTag(if (index == 0) "auth_language_id" else "auth_language_en")
-                        .selectable(selected, role = Role.RadioButton, onClick = { if (!selected) onToggleLanguage() })
-                        .semantics { contentDescription = description },
-                        contentAlignment = if (index == 0) Alignment.CenterEnd else Alignment.CenterStart) {
-                        Box(Modifier.size(33.dp, IMFITPreferenceSizes.thumb)
-                            .background(if (selected) colors.primary else Color.Transparent, CircleShape),
-                            contentAlignment = Alignment.Center) {
-                            Text(label, color = if (selected) colors.onPrimary else colors.muted,
-                                fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                        }
-                    }
-                }
-            }
-        }
-        IconButton(onToggleTheme, Modifier.size(IMFITPreferenceSizes.languageTouchWidth, IMFITSizes.minimumInteractiveTarget)) {
-            Box(Modifier.size(IMFITPreferenceSizes.trackWidth, IMFITPreferenceSizes.trackHeight)
-                .testTag("auth_theme_track").background(colors.raised, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(if (isDarkMode) Symbols.Default.DarkMode else Symbols.Default.LightMode,
-                    stringResource(R.string.auth_toggle_theme), tint = colors.primary, modifier = Modifier.size(20.dp))
-            }
-        }
+        IMFITLanguageSwitch(isIndonesian, Modifier.testTag("auth_language"), onToggleLanguage, "auth_language_track",
+            stringResource(R.string.settings_language), languageState)
+        IMFITThemeSwitch(isDarkMode, Modifier.testTag("auth_theme"), onToggleTheme, "auth_theme_track",
+            stringResource(R.string.auth_toggle_theme), themeState)
     }
 }
 

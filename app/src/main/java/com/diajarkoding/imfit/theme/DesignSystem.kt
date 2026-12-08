@@ -229,12 +229,11 @@ object IMFITSpacing {
 }
 
 object IMFITPreferenceSizes {
-    val trackWidth = 72.dp
-    val trackHeight = 36.dp
     val thumb = 30.dp
     val thumbInset = 3.dp
+    val trackHeight = thumb + thumbInset * 2
+    val trackWidth = thumb * 2 + thumbInset * 2
     val thumbTravel = trackWidth - thumb - thumbInset * 2
-    val languageTouchWidth = 96.dp
 }
 
 object IMFITCornerRadius {

@@ -23,6 +23,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -152,6 +153,22 @@ class WorkoutSessionCodecTest {
         val draft = session.copy(exerciseLogs = session.exerciseLogs.map { it.copy(sets = listOf(set.copy(
             isCompleted = false, weightKg = null, reps = null))) })
         assertEquals(draft, WorkoutSessionCodec.decode(WorkoutSessionCodec.encode(draft)))
+    }
+
+    @Test fun pendingRestTriggerMayCarryTheSessionOverrideWithinBounds() {
+        val exercise = Exercise("strength", "Press", MuscleCategory.CHEST, "")
+        val targets = listOf(SetTarget("strength-row", 1, weightKg = 40.0, reps = 10, restSeconds = 60))
+        val defaults = ExerciseInputDefaults(1, 0, TrackingType.WEIGHT_REPS.name, schemaVersion = 3,
+            setTargets = targets, modality = ExerciseModality.STRENGTH)
+        val set = WorkoutSet(setNumber = 1, weightKg = 40.0, reps = 10, isCompleted = true,
+            id = RESULT_A, targetRowId = "strength-row", measurementVersion = 3)
+        fun sessionWith(restSeconds: Int) = WorkoutSession("strength-session", "routine", "Strength", 123,
+            listOf(ExerciseLog(exercise, listOf(set), inputDefaults = defaults, measurementVersion = 3)), schemaVersion = 3,
+            pendingRestTrigger = RestTimerTrigger("strength-session", "strength", RESULT_A, "strength-row", restSeconds, 1_000, "boot"))
+        val overridden = sessionWith(120)
+        assertEquals(overridden, WorkoutSessionCodec.decode(WorkoutSessionCodec.encode(overridden)))
+        assertThrows(IllegalArgumentException::class.java) { WorkoutSessionCodec.encode(sessionWith(601)) }
+        assertThrows(IllegalArgumentException::class.java) { WorkoutSessionCodec.encode(sessionWith(0)) }
     }
 
     @Test fun corruptionAndUnknownVersionsFailInsteadOfInventingAnEmptyStrengthSession() {

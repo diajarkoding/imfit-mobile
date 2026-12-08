@@ -5,6 +5,8 @@ import com.diajarkoding.imfit.domain.model.Exercise
 import com.diajarkoding.imfit.domain.model.ExerciseInputDefaults
 import com.diajarkoding.imfit.domain.model.ExerciseLog
 import com.diajarkoding.imfit.domain.model.ExerciseModality
+import com.diajarkoding.imfit.domain.model.MAX_REST_SECONDS
+import com.diajarkoding.imfit.domain.model.MIN_REST_SECONDS
 import com.diajarkoding.imfit.domain.model.ExecutionStopwatch
 import com.diajarkoding.imfit.domain.model.MuscleCategory
 import com.diajarkoding.imfit.domain.model.RestOutcome
@@ -117,7 +119,7 @@ internal object WorkoutSessionCodec {
         val config = requireNotNull(log.inputDefaults)
         val target = config.setTargets.orEmpty().find { it.rowId == trigger.targetRowId }
             ?: config.extraSetTargets.singleOrNull { it.rowId == trigger.targetRowId }
-        require(target != null && trigger.restSeconds == target.restSeconds && trigger.restSeconds > 0) { "Invalid pending rest configuration" }
+        require(target != null && trigger.restSeconds in MIN_REST_SECONDS..MAX_REST_SECONDS) { "Invalid pending rest configuration" }
         require(trigger.deadlineElapsedMs >= 0 && trigger.bootId.isNotBlank()) { "Invalid pending rest deadline" }
     }
 

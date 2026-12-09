@@ -11,6 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.diajarkoding.imfit.R
@@ -63,10 +64,25 @@ fun YearlyCalendarScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).background(colors.background)
             .padding(top = IMFITSpacing.headerContentGap).testTag("year_calendar_content")) {
-            if (state.isLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (state.isLoading) {
+                IMFITInlineLoading(
+                    label = stringResource(R.string.workout_history_loading_status),
+                    modifier = Modifier
+                        .padding(horizontal = IMFITSpacing.screenHorizontal)
+                        .padding(bottom = IMFITSpacing.md),
+                    topPadding = 0.dp
+                )
+            }
             if (state.hasError) {
-                Text(stringResource(R.string.progress_overview_load_error), Modifier.padding(horizontal = IMFITSpacing.lg).padding(bottom = IMFITSpacing.lg), color = colors.text)
-                TextButton(onClick = viewModel::loadData) { Text(stringResource(R.string.redesign_retry)) }
+                IMFITStatusBanner(
+                    message = stringResource(R.string.progress_overview_load_error),
+                    tone = IMFITFeedbackTone.Error,
+                    actionLabel = stringResource(R.string.redesign_retry),
+                    onAction = viewModel::loadData,
+                    modifier = Modifier
+                        .padding(horizontal = IMFITSpacing.screenHorizontal)
+                        .padding(bottom = IMFITSpacing.md)
+                )
             }
             LazyColumn(
                 state = listState,

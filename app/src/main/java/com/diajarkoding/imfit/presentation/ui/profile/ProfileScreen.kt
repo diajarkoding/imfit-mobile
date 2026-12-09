@@ -13,6 +13,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
@@ -24,7 +27,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.diajarkoding.imfit.R
+import com.diajarkoding.imfit.presentation.components.common.ExitToApp
+import com.diajarkoding.imfit.presentation.components.common.IMFITDialogActionLayout
+import com.diajarkoding.imfit.presentation.components.common.IMFITDialogType
+import com.diajarkoding.imfit.presentation.components.common.IMFITStandardDialog
 import com.diajarkoding.imfit.presentation.components.common.RoutineAppBar
+import com.diajarkoding.imfit.presentation.components.common.Symbols
 import com.diajarkoding.imfit.presentation.ui.progress.ProgressState
 import com.diajarkoding.imfit.theme.IMFITColors
 import com.diajarkoding.imfit.theme.IMFITSpacing
@@ -71,6 +79,25 @@ internal fun ProfileScreenContent(
     val presentation = profileDataPresentation(state)
     val locale = LocalConfiguration.current.locales[0] ?: Locale.ROOT
     val missingValue = stringResource(R.string.profile_missing_value)
+    var showLogoutDialog by remember { mutableStateOf(false) }
+
+    if (showLogoutDialog) {
+        IMFITStandardDialog(
+            onDismissRequest = { showLogoutDialog = false },
+            title = stringResource(R.string.profile_logout_dialog_title),
+            message = stringResource(R.string.profile_logout_dialog_message),
+            icon = Symbols.AutoMirrored.Filled.ExitToApp,
+            type = IMFITDialogType.DESTRUCTIVE,
+            confirmText = stringResource(R.string.profile_logout_confirm),
+            dismissText = stringResource(R.string.action_cancel),
+            onConfirm = {
+                showLogoutDialog = false
+                onLogout()
+            },
+            actionLayout = IMFITDialogActionLayout.EqualSplit,
+            confirmTag = "profile_logout_confirm"
+        )
+    }
     Scaffold(
         modifier = modifier,
         containerColor = colors.background,
@@ -110,7 +137,7 @@ internal fun ProfileScreenContent(
                     ProfilePreferences(isDarkMode, isIndonesian, onToggleTheme, onToggleLanguage)
                 }
             }
-            item(key = "logout") { ProfileLogout(onLogout) }
+            item(key = "logout") { ProfileLogout { showLogoutDialog = true } }
         }
     }
 }

@@ -44,7 +44,13 @@ import com.diajarkoding.imfit.domain.model.WorkoutSet
 import com.diajarkoding.imfit.domain.model.WorkoutLogSyncStatus
 import com.diajarkoding.imfit.presentation.components.common.CheckCircle
 import com.diajarkoding.imfit.presentation.components.common.FitnessCenter
+import com.diajarkoding.imfit.presentation.components.common.IMFITFeedbackTone
+import com.diajarkoding.imfit.presentation.components.common.IMFITStateCard
 import com.diajarkoding.imfit.presentation.components.common.RoutineButton
+import com.diajarkoding.imfit.presentation.components.common.Schedule
+import com.diajarkoding.imfit.presentation.components.common.ShimmerExerciseSummaryCard
+import com.diajarkoding.imfit.presentation.components.common.ShimmerSummaryHeader
+import com.diajarkoding.imfit.presentation.components.common.ShimmerSummaryStatCard
 import com.diajarkoding.imfit.presentation.components.common.Symbols
 import com.diajarkoding.imfit.presentation.components.common.Timer
 import com.diajarkoding.imfit.theme.IMFITColors
@@ -333,7 +339,6 @@ internal fun WorkoutSummaryFooter(
 internal fun WorkoutSummaryLoadingState(
     modifier: Modifier = Modifier
 ) {
-    val colors = IMFITColors.training
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -343,20 +348,16 @@ internal fun WorkoutSummaryLoadingState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        repeat(3) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(96.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(colors.border.copy(alpha = 0.5f))
-            )
+        ShimmerSummaryHeader()
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            ShimmerSummaryStatCard(modifier = Modifier.weight(1f))
+            ShimmerSummaryStatCard(modifier = Modifier.weight(1f))
         }
-        Text(
-            text = stringResource(R.string.summary_loading),
-            color = colors.muted,
-            style = MaterialTheme.typography.bodyMedium
-        )
+        ShimmerExerciseSummaryCard()
+        ShimmerExerciseSummaryCard()
     }
 }
 
@@ -365,42 +366,17 @@ internal fun WorkoutSummaryUnavailableState(
     onNavigateToHome: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = IMFITColors.training
-    Surface(
+    IMFITStateCard(
+        title = stringResource(R.string.summary_unavailable_title),
+        message = stringResource(R.string.summary_unavailable_desc),
+        icon = Symbols.Default.Schedule,
+        tone = IMFITFeedbackTone.Warning,
+        actionLabel = stringResource(R.string.summary_back_to_home),
+        onAction = onNavigateToHome,
         modifier = modifier
-            .fillMaxWidth()
             .padding(bottom = 24.dp)
-            .testTag("workout_summary_unavailable"),
-        shape = RoundedCornerShape(14.dp),
-        color = colors.surface,
-        border = BorderStroke(1.dp, colors.border)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.summary_unavailable_title),
-                color = colors.text,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
-            Text(
-                text = stringResource(R.string.summary_unavailable_desc),
-                color = colors.muted,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center
-            )
-            Spacer(Modifier.height(4.dp))
-            RoutineButton(
-                text = stringResource(R.string.summary_back_to_home),
-                onClick = onNavigateToHome
-            )
-        }
-    }
+            .testTag("workout_summary_unavailable")
+    )
 }
 
 @Composable

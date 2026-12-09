@@ -150,6 +150,7 @@ fun ActiveWorkoutScreen(
     val retryLabel = stringResource(R.string.routine_retry)
     LaunchedEffect(mutationErrorMessage) {
         mutationErrorMessage?.let {
+            if (state.mutationErrorRes == R.string.error_session_finish) return@LaunchedEffect
             val canRetryAdd = state.mutationErrorRes == R.string.error_exercise_add &&
                 selectedExerciseIds != null && state.session?.id == selectionSessionId
             val result = snackbarHostState.showSnackbar(it, actionLabel = retryLabel.takeIf { canRetryAdd })
@@ -403,6 +404,17 @@ internal fun ActiveWorkoutScreenContent(
                         item(key = "last_known_revision") {
                             Text(stringResource(R.string.routine_start_last_known, revision),
                                 color = colors.muted, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                    if (state.mutationErrorRes == R.string.error_session_finish) {
+                        item(key = "finish_error_banner") {
+                            com.diajarkoding.imfit.presentation.components.common.IMFITStatusBanner(
+                                title = stringResource(R.string.active_session_finish_error_title),
+                                message = stringResource(R.string.error_session_finish),
+                                tone = com.diajarkoding.imfit.presentation.components.common.IMFITFeedbackTone.Error,
+                                actionLabel = stringResource(R.string.routine_retry),
+                                onAction = onFinishClick
+                            )
                         }
                     }
                     // 1. Live Session Overview

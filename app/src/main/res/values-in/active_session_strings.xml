@@ -61,4 +61,7 @@
     <string name="active_set_distance_meters">Jarak (meter)</string>
     <string name="active_set_distance_meters_input">Jarak dalam meter</string>
     <string name="active_session_stats_empty">Belum ada set selesai. Statistik muncul setelah kamu menyelesaikan set.</string>
+    <string name="rest_timer_invalid_duration">Isi durasi istirahat antara 1 detik hingga 10 menit.</string>
+    <string name="active_set_incomplete_hint">Lengkapi nilai set terlebih dahulu untuk menandai selesai.</string>
+    <string name="active_session_finish_error_title">Sesi belum tersimpan</string>
 </resources>

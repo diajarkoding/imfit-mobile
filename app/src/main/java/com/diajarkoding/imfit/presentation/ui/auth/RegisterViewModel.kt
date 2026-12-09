@@ -4,6 +4,7 @@ import android.net.Uri
 import android.util.Log
 import androidx.annotation.StringRes
 import com.diajarkoding.imfit.R
+import com.diajarkoding.imfit.core.utils.Validator
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.diajarkoding.imfit.data.exception.AuthException
@@ -69,48 +70,24 @@ class RegisterViewModel @Inject constructor(
         val currentState = _state.value
         if (currentState.isLoading || currentState.registerResult != null) return
 
-        var hasError = false
-        var nameError: Int? = null
-        var emailError: Int? = null
-        var passwordError: Int? = null
-        var confirmPasswordError: Int? = null
-        var birthDateError: Int? = null
+        val nameError = Validator.validateRequiredText(currentState.name, R.string.error_name_required).errorOrNull
+        val emailError = Validator.validateEmail(currentState.email).errorOrNull
+        val passwordError = Validator.validatePassword(currentState.password).errorOrNull
+        val confirmPasswordError = Validator.validateConfirmPassword(
+            currentState.password,
+            currentState.confirmPassword
+        ).errorOrNull
+        val birthDateError = Validator.validateRequiredText(
+            currentState.birthDate,
+            R.string.error_birthdate_required
+        ).errorOrNull
 
-        if (currentState.name.isBlank()) {
-            nameError = R.string.error_name_required
-            hasError = true
-        }
-
-        if (currentState.email.isBlank()) {
-            emailError = R.string.error_email_required
-            hasError = true
-        } else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(currentState.email).matches()) {
-            emailError = R.string.error_email_invalid
-            hasError = true
-        }
-
-        if (currentState.password.isBlank()) {
-            passwordError = R.string.error_password_required
-            hasError = true
-        } else if (!isStrongPassword(currentState.password)) {
-            passwordError = R.string.auth_password_strength
-            hasError = true
-        }
-
-        if (currentState.confirmPassword.isBlank()) {
-            confirmPasswordError = R.string.error_confirm_password_required
-            hasError = true
-        } else if (currentState.password != currentState.confirmPassword) {
-            confirmPasswordError = R.string.error_password_mismatch
-            hasError = true
-        }
-
-        if (currentState.birthDate.isBlank()) {
-            birthDateError = R.string.error_birthdate_required
-            hasError = true
-        }
-
-        if (hasError) {
+        if (nameError != null ||
+            emailError != null ||
+            passwordError != null ||
+            confirmPasswordError != null ||
+            birthDateError != null
+        ) {
             _state.update {
                 it.copy(
                     nameError = nameError,
@@ -166,8 +143,4 @@ class RegisterViewModel @Inject constructor(
     fun consumeRegisterResult() {
         _state.update { it.copy(registerResult = null) }
     }
-
-    private fun isStrongPassword(password: String): Boolean =
-        password.length >= 8 && password.any(Char::isUpperCase) &&
-            password.any(Char::isLowerCase) && password.any(Char::isDigit)
 }

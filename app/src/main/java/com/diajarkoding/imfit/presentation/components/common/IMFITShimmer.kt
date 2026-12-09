@@ -23,10 +23,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -36,6 +36,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.diajarkoding.imfit.theme.IMFITColors
@@ -166,13 +169,53 @@ fun ShimmerWorkoutCard(
 }
 
 @Composable
+fun IMFITInlineLoading(
+    label: String,
+    modifier: Modifier = Modifier,
+    topPadding: Dp = 16.dp
+) {
+    val colors = IMFITColors.training
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = topPadding)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        shape = RoundedCornerShape(IMFITCornerRadius.small),
+        color = colors.surface,
+        border = BorderStroke(IMFITComponentSizes.border, colors.border)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = IMFITSpacing.lg, vertical = IMFITSpacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(IMFITSpacing.md)
+        ) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(20.dp),
+                color = colors.primary,
+                trackColor = colors.primaryContainer,
+                strokeWidth = 2.5.dp
+            )
+            Text(
+                text = label,
+                color = colors.muted,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+    }
+}
+
+@Composable
 fun ShimmerProfileHeader(
     modifier: Modifier = Modifier
 ) {
-    Card(
+    val colors = IMFITColors.training
+    Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = IMFITShapes.Card,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        shape = IMFITShapes.CardSmall,
+        color = colors.surface,
+        border = BorderStroke(IMFITComponentSizes.border, colors.border)
     ) {
         Column(
             modifier = Modifier
@@ -194,11 +237,12 @@ fun ShimmerInfoCard(
     modifier: Modifier = Modifier,
     itemCount: Int = 3
 ) {
-    Card(
+    val colors = IMFITColors.training
+    Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = IMFITShapes.Card,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = IMFITShapes.CardSmall,
+        color = colors.surface,
+        border = BorderStroke(IMFITComponentSizes.border, colors.border)
     ) {
         Column {
             repeat(itemCount) { index ->
@@ -221,8 +265,8 @@ fun ShimmerInfoCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(start = 64.dp)
-                            .height(1.dp)
-                            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+                            .height(IMFITComponentSizes.border)
+                            .background(colors.border)
                     )
                 }
             }
@@ -388,11 +432,12 @@ fun ShimmerWelcomeSection(
 fun ShimmerCalendarCard(
     modifier: Modifier = Modifier
 ) {
-    Card(
+    val colors = IMFITColors.training
+    Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = IMFITShapes.Card,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = IMFITShapes.CardSmall,
+        color = colors.surface,
+        border = BorderStroke(IMFITComponentSizes.border, colors.border)
     ) {
         Column(modifier = Modifier.padding(IMFITSpacing.cardPaddingLarge)) {
             ShimmerBox(width = 150.dp, height = 20.dp)
@@ -425,11 +470,12 @@ fun ShimmerCalendarCard(
 fun ShimmerExerciseCard(
     modifier: Modifier = Modifier
 ) {
-    Card(
+    val colors = IMFITColors.training
+    Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = IMFITShapes.Card,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = IMFITShapes.CardSmall,
+        color = colors.surface,
+        border = BorderStroke(IMFITComponentSizes.border, colors.border)
     ) {
         Row(
             modifier = Modifier
@@ -468,12 +514,14 @@ fun ShimmerCategoryGrid(
                 horizontalArrangement = Arrangement.spacedBy(IMFITSpacing.sm)
             ) {
                 repeat(columns) {
-                    Card(
+                    val colors = IMFITColors.training
+                    Surface(
                         modifier = Modifier
                             .weight(1f)
                             .aspectRatio(0.85f),
-                        shape = IMFITShapes.Card,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                        shape = IMFITShapes.CardSmall,
+                        color = colors.surface,
+                        border = BorderStroke(IMFITComponentSizes.border, colors.border)
                     ) {
                         Column(
                             modifier = Modifier
@@ -504,11 +552,12 @@ fun ShimmerCategoryGrid(
 fun ShimmerSummaryStatCard(
     modifier: Modifier = Modifier
 ) {
-    Card(
+    val colors = IMFITColors.training
+    Surface(
         modifier = modifier,
-        shape = IMFITShapes.Card,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = IMFITShapes.CardSmall,
+        color = colors.surface,
+        border = BorderStroke(IMFITComponentSizes.border, colors.border)
     ) {
         Column(
             modifier = Modifier
@@ -536,11 +585,12 @@ fun ShimmerSummaryStatCard(
 fun ShimmerExerciseSummaryCard(
     modifier: Modifier = Modifier
 ) {
-    Card(
+    val colors = IMFITColors.training
+    Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = IMFITShapes.Card,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = IMFITShapes.CardSmall,
+        color = colors.surface,
+        border = BorderStroke(IMFITComponentSizes.border, colors.border)
     ) {
         Column(
             modifier = Modifier

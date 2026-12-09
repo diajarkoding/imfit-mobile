@@ -12,8 +12,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.diajarkoding.imfit.R
+import com.diajarkoding.imfit.presentation.components.common.IMFITFeedbackTone
+import com.diajarkoding.imfit.presentation.components.common.IMFITStateCard
+import com.diajarkoding.imfit.presentation.components.common.IMFITStatusBanner
+import com.diajarkoding.imfit.presentation.components.common.Schedule
 import com.diajarkoding.imfit.presentation.components.common.ShimmerStatCard
 import com.diajarkoding.imfit.presentation.components.common.ShimmerWelcomeSection
+import com.diajarkoding.imfit.presentation.components.common.Symbols
 import com.diajarkoding.imfit.theme.*
 import java.time.Instant
 import java.time.LocalDate
@@ -73,27 +78,39 @@ internal fun ProgressOverview(
                     item(key = "loading_calendar") { ShimmerStatCard() }
                 }
                 state.requiresConnection -> item(key = "requires_connection") {
-                    Column(
-                        Modifier.testTag("progress_requires_connection"),
-                        verticalArrangement = Arrangement.spacedBy(IMFITSpacing.sm)
-                    ) {
-                        Text(stringResource(R.string.progress_requires_connection), color = colors.text,
-                            style = IMFITTypography.bodyMedium)
-                        TextButton(onClick = onRetry, modifier = Modifier.heightIn(min = IMFITSizes.buttonHeight)) {
-                            Text(stringResource(R.string.redesign_retry))
-                        }
-                    }
+                    IMFITStateCard(
+                        title = stringResource(R.string.progress_requires_connection),
+                        message = stringResource(R.string.progress_overview_load_error),
+                        icon = Symbols.Default.Schedule,
+                        tone = IMFITFeedbackTone.Warning,
+                        actionLabel = stringResource(R.string.redesign_retry),
+                        onAction = onRetry,
+                        modifier = Modifier.testTag("progress_requires_connection")
+                    )
                 }
-                state.hasError -> item(key = "load_error") {
-                    Column(verticalArrangement = Arrangement.spacedBy(IMFITSpacing.sm)) {
-                        Text(stringResource(R.string.progress_overview_load_error), color = colors.text,
-                            style = IMFITTypography.bodyMedium)
-                        TextButton(onClick = onRetry, modifier = Modifier.heightIn(min = IMFITSizes.buttonHeight)) {
-                            Text(stringResource(R.string.redesign_retry))
-                        }
-                    }
+                state.hasError && state.workoutLogsByDate.isEmpty() -> item(key = "load_error") {
+                    IMFITStateCard(
+                        title = stringResource(R.string.progress_overview_load_error),
+                        message = stringResource(R.string.progress_requires_connection),
+                        icon = Symbols.Default.Schedule,
+                        tone = IMFITFeedbackTone.Error,
+                        actionLabel = stringResource(R.string.redesign_retry),
+                        onAction = onRetry,
+                        modifier = Modifier.testTag("progress_load_error")
+                    )
                 }
                 else -> {
+                    if (state.hasError) {
+                        item(key = "stale_banner") {
+                            IMFITStatusBanner(
+                                message = stringResource(R.string.progress_stale_data_banner),
+                                tone = IMFITFeedbackTone.Warning,
+                                actionLabel = stringResource(R.string.redesign_retry),
+                                onAction = onRetry,
+                                modifier = Modifier.testTag("progress_stale_banner")
+                            )
+                        }
+                    }
                     item(key = "metrics") { ProgressMetricOverview(metrics) }
                     item(key = "calendar") {
                         ProgressMonthCalendar(month, today, selectedDate, state.workoutLogsByDate,

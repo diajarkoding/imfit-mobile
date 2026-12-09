@@ -1,5 +1,6 @@
 package com.diajarkoding.imfit.presentation.ui.auth
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -27,6 +28,8 @@ import androidx.compose.ui.window.DialogProperties
 import com.diajarkoding.imfit.R
 import com.diajarkoding.imfit.presentation.components.common.*
 import com.diajarkoding.imfit.theme.IMFITColors
+import com.diajarkoding.imfit.theme.IMFITComponentSizes
+import com.diajarkoding.imfit.theme.IMFITDialogTokens
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -47,9 +50,22 @@ internal fun AuthBirthDatePicker(value: String, onDismiss: () -> Unit, onSelect:
     val selected = LocalDate.parse(selectedDate)
     val locale = Locale.getDefault()
     IMFITPlatformDialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(modifier = Modifier.padding(12.dp).widthIn(max = 440.dp).fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp), color = colors.surface) {
-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Surface(
+            modifier = Modifier
+                .padding(horizontal = IMFITDialogTokens.padding)
+                .widthIn(max = IMFITDialogTokens.maxWidth)
+                .fillMaxWidth(),
+            shape = RoundedCornerShape(IMFITDialogTokens.cornerRadius),
+            color = colors.surface,
+            border = BorderStroke(IMFITComponentSizes.border, colors.border)
+        ) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(IMFITDialogTokens.padding),
+                verticalArrangement = Arrangement.spacedBy(IMFITDialogTokens.sectionGap)
+            ) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(stringResource(R.string.label_date_of_birth), color = colors.text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                     Text(stringResource(R.string.auth_birth_date_description), color = colors.muted, style = MaterialTheme.typography.bodySmall)
@@ -131,15 +147,21 @@ internal fun AuthBirthDatePicker(value: String, onDismiss: () -> Unit, onSelect:
                         }
                     }
                 }
-                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onDismiss, Modifier.heightIn(min = 48.dp)) {
-                        Text(stringResource(R.string.action_cancel), color = colors.primary)
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(IMFITDialogTokens.actionGap, Alignment.End),
+                    verticalArrangement = Arrangement.spacedBy(IMFITDialogTokens.actionGap)
+                ) {
+                    TextButton(onDismiss, Modifier.heightIn(min = IMFITDialogTokens.actionMinHeight)) {
+                        Text(stringResource(R.string.action_cancel), color = colors.muted, fontWeight = FontWeight.Medium)
                     }
-                    Button(onClick = { onSelect(selectedDate) }, modifier = Modifier.heightIn(min = 48.dp),
+                    Button(
+                        onClick = { onSelect(selectedDate) },
+                        modifier = Modifier.heightIn(min = IMFITDialogTokens.actionMinHeight),
                         shape = AuthControlShape,
-                        colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary)) {
-                        Text(stringResource(R.string.auth_select_date))
+                        colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary)
+                    ) {
+                        Text(stringResource(R.string.auth_select_date), fontWeight = FontWeight.SemiBold)
                     }
                 }
             }

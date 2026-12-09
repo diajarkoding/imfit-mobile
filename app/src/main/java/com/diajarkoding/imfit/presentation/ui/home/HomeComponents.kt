@@ -450,49 +450,14 @@ internal fun HomeSectionErrorCard(
     modifier: Modifier = Modifier,
     testTag: String = "home_section_error"
 ) {
-    val colors = homePalette()
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag(testTag)
-            .semantics { liveRegion = LiveRegionMode.Polite },
-        shape = IMFITShapes.CardSmall,
-        color = colors.surface,
-        border = BorderStroke(IMFITComponentSizes.border, colors.border)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(IMFITSpacing.cardPadding),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(IMFITSpacing.md)
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_home_alert),
-                contentDescription = null,
-                modifier = Modifier.size(IMFITSizes.iconSm),
-                tint = colors.error
-            )
-            Text(
-                text = message,
-                modifier = Modifier.weight(1f),
-                color = colors.text,
-                style = IMFITTypography.supporting
-            )
-            TextButton(
-                onClick = onRetry,
-                modifier = Modifier
-                    .heightIn(min = IMFITSizes.buttonHeight)
-                    .testTag("${testTag}_retry"),
-                colors = ButtonDefaults.textButtonColors(contentColor = colors.primary)
-            ) {
-                Text(
-                    text = stringResource(R.string.redesign_retry),
-                    style = IMFITTypography.textAction
-                )
-            }
-        }
-    }
+    IMFITStatusBanner(
+        message = message,
+        tone = IMFITFeedbackTone.Error,
+        actionLabel = stringResource(R.string.redesign_retry),
+        onAction = onRetry,
+        actionTag = "${testTag}_retry",
+        modifier = modifier.testTag(testTag)
+    )
 }
 
 @Composable

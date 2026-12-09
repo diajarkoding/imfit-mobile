@@ -246,7 +246,39 @@ object IMFITCornerRadius {
     val template = 12.dp
     val listItem = 16.dp
     val card = 20.dp
-    val dialog = 28.dp
+    val dialog = 24.dp
+}
+
+object IMFITDialogTokens {
+    val cornerRadius = IMFITCornerRadius.dialog
+    val padding = 24.dp
+    val maxWidth = 420.dp
+    val actionMinHeight = 48.dp
+    val headerIconSize = 24.dp
+    val headerBadgeSize = 40.dp
+    val sectionGap = 16.dp
+    val actionGap = 8.dp
+    val equalSplitStackThreshold = 300.dp
+    const val equalSplitFontScaleThreshold = 1.25f
+}
+
+object IMFITFeedbackTokens {
+    val accentBarWidth = 3.dp
+    val bannerRadius = IMFITCornerRadius.small
+    val cardRadius = IMFITCornerRadius.medium
+    val iconSize = 20.dp
+    val iconPlateSize = 32.dp
+    val stateBadgeSize = 64.dp
+    val stateIconSize = 28.dp
+}
+
+object IMFITInputTokens {
+    val height = 56.dp
+    val compactHeight = 48.dp
+    val cornerRadius = IMFITCornerRadius.small
+    val defaultStroke = 1.dp
+    val focusedStroke = 2.dp
+    val errorStroke = 1.5.dp
 }
 
 object IMFITSizes {

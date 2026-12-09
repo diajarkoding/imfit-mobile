@@ -11,7 +11,7 @@ object FakeUserDataSource {
     private val registeredUsers = mutableListOf(
         UserCredentials(
             user = User(id = "user_1", name = "Demo User", email = "demo@imfit.com"),
-            password = "password123"
+            password = "Password123"
         )
     )
 

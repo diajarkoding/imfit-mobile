@@ -62,6 +62,6 @@ class DemoAuthRepository @Inject constructor(
 
     companion object {
         const val DEMO_EMAIL = "demo@imfit.com"
-        const val DEMO_PASSWORD = "password123"
+        const val DEMO_PASSWORD = "Password123"
     }
 }

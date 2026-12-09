@@ -58,7 +58,7 @@
     <string name="validator_email">Email cannot be empty.</string>
     <string name="validator_email_format">Invalid email format.</string>
     <string name="validator_password">Password cannot be empty.</string>
-    <string name="validator_password_format">Password must be at least 6 characters.</string>
+    <string name="validator_password_format">Password must be 8+ characters with uppercase, lowercase, and a number.</string>
     <string name="validator_password_match">Passwords do not match.</string>
     <string name="validator_dateOfBirth">Birth date is required.</string>
     <string name="validator_emailOrUsername">Email or username cannot be empty.</string>
@@ -130,6 +130,7 @@
     <string name="home_no_workouts_yet">No workouts yet</string>
     <string name="home_create_first">Create your first workout to get started</string>
     <string name="home_create_workout">Create New Workout</string>
+    <string name="home_stale_data_banner">Showing saved data because refresh failed. Try again to sync.</string>
 
     <!-- Progress Screen -->
     <string name="progress_title">Progress</string>
@@ -168,7 +169,7 @@
     <!-- Login Screen Additional -->
     <string name="login_welcome_title">Welcome back</string>
     <string name="login_welcome_subtitle">Sign in to continue your fitness journey.</string>
-    <string name="login_demo_hint">Demo: demo@imfit.com / password123</string>
+    <string name="login_demo_hint">Demo: demo@imfit.com / Password123</string>
     <string name="placeholder_email">Enter your email</string>
     <string name="placeholder_password">Enter your password</string>
 
@@ -343,7 +344,7 @@
     <string name="error_email_required">Email is required</string>
     <string name="error_email_invalid">Invalid email format</string>
     <string name="error_password_required">Password is required</string>
-    <string name="error_password_length">Password must be at least 6 characters</string>
+    <string name="error_password_length">Password must be 8+ characters with uppercase, lowercase, and a number</string>
     <string name="error_confirm_password_required">Please confirm your password</string>
     <string name="error_password_mismatch">Passwords do not match</string>
     <string name="error_birthdate_required">Birth date is required</string>
@@ -353,7 +354,7 @@
 
     <!-- Demo User Data -->
     <string name="label_demo_user_name">Demo User</string>
-    <string name="label_demo_password">password123</string>
+    <string name="label_demo_password">Password123</string>
     <string name="default_user_name">User</string>
     <string name="user_unknown">unknown</string>
 

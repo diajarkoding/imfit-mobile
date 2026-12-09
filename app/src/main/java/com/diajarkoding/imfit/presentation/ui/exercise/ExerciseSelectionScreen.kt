@@ -402,18 +402,12 @@ internal fun MuscleFilterChip(
 internal fun MuscleFilterSheet(current: ExerciseCategory, onDismiss: () -> Unit, onApply: (ExerciseCategory) -> Unit) {
     val c = IMFITColors.training
     val options = listOf(ExerciseCategory.ALL) + ExerciseCategory.entries.filterNot { it == ExerciseCategory.ALL }
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = c.surface,
-        scrimColor = Scrim.copy(alpha = IMFITOpacity.scrim),
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
-    ) {
+    IMFITBottomSheet(onDismissRequest = onDismiss) {
         Column(
             Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 24.dp)
                 .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {

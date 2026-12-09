@@ -109,6 +109,10 @@ class ProfileScreenTest {
         rule.runOnIdle { assertEquals(1, backCalls) }
         scrollTo("profile_logout")
         rule.onNodeWithTag("profile_logout").performClick()
+        rule.onNodeWithText(localized(R.string.action_cancel)).performClick()
+        rule.runOnIdle { assertEquals(0, logoutCalls) }
+        rule.onNodeWithTag("profile_logout").performClick()
+        rule.onNodeWithTag("profile_logout_confirm").performClick()
         rule.runOnIdle { assertEquals(1, logoutCalls) }
         rule.onNodeWithTag("profile_list").performScrollToIndex(0)
         rule.onAllNodesWithText(sample.userName).assertCountEquals(2)

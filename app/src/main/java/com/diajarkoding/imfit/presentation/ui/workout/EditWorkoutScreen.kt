@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.diajarkoding.imfit.R
+import com.diajarkoding.imfit.core.utils.Validator
 import com.diajarkoding.imfit.domain.model.RoutineSelectionResult
 import com.diajarkoding.imfit.domain.model.RoutineFormMode
 import com.diajarkoding.imfit.domain.model.SetTarget
@@ -333,113 +334,134 @@ internal fun RoutineExerciseEditor(
                     rawConfig.setRows.forEachIndexed { setIndex, setRow ->
                         key(setRow.rowId) {
                             val setNumber = setIndex + 1
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .testTag("routine_set_row_${exercise.id}_$setNumber"),
-                                verticalAlignment = Alignment.Bottom,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Column(
-                                    modifier = Modifier.width(32.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
+                            val rowValidation = Validator.validateRoutineSetInputs(
+                                weight = setRow.weight,
+                                reps = setRow.reps,
+                                duration = setRow.duration,
+                                rest = setRow.rest,
+                                trackingType = rawConfig.trackingType
+                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("routine_set_row_${exercise.id}_$setNumber"),
+                                    verticalAlignment = Alignment.Bottom,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
-                                    Text(
-                                        stringResource(R.string.routine_set_number_label),
-                                        color = c.muted,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        maxLines = 1
-                                    )
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(48.dp)
-                                            .background(c.raised, RoutineControlShape),
-                                        contentAlignment = Alignment.Center
+                                    Column(
+                                        modifier = Modifier.width(32.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
                                         Text(
-                                            setNumber.toString(),
-                                            color = c.text,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            fontWeight = FontWeight.SemiBold
+                                            stringResource(R.string.routine_set_number_label),
+                                            color = c.muted,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            maxLines = 1
+                                        )
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(48.dp)
+                                                .background(c.raised, RoutineControlShape),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                setNumber.toString(),
+                                                color = c.text,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                fontWeight = FontWeight.SemiBold
+                                            )
+                                        }
+                                    }
+
+                                    if (durationMode) {
+                                        RoutineSetField(
+                                            label = stringResource(R.string.routine_duration_seconds),
+                                            value = setRow.duration,
+                                            onChange = { onUpdateSet(setRow.copy(duration = it)) },
+                                            enabled = configEnabled,
+                                            invalid = rowValidation.durationInvalid,
+                                            keyboardType = KeyboardType.Ascii,
+                                            fieldTag = "routine_duration_${exercise.id}_$setNumber",
+                                            modifier = Modifier.weight(1.4f)
+                                        )
+                                        RoutineSetField(
+                                            label = stringResource(R.string.routine_set_rest_label),
+                                            value = setRow.rest,
+                                            onChange = { onUpdateSet(setRow.copy(rest = it)) },
+                                            enabled = configEnabled,
+                                            invalid = rowValidation.restInvalid,
+                                            keyboardType = KeyboardType.Number,
+                                            fieldTag = "routine_rest_${exercise.id}_$setNumber",
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    } else {
+                                        RoutineSetField(
+                                            label = stringResource(R.string.routine_set_weight_label),
+                                            value = setRow.weight,
+                                            onChange = { onUpdateSet(setRow.copy(weight = it)) },
+                                            enabled = configEnabled,
+                                            invalid = rowValidation.weightInvalid,
+                                            keyboardType = KeyboardType.Decimal,
+                                            fieldTag = "routine_weight_${exercise.id}_$setNumber",
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        RoutineSetField(
+                                            label = stringResource(R.string.routine_set_reps_label),
+                                            value = setRow.reps,
+                                            onChange = { onUpdateSet(setRow.copy(reps = it)) },
+                                            enabled = configEnabled,
+                                            invalid = rowValidation.repsInvalid,
+                                            keyboardType = KeyboardType.Number,
+                                            fieldTag = "routine_reps_${exercise.id}_$setNumber",
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        RoutineSetField(
+                                            label = stringResource(R.string.routine_set_rest_label),
+                                            value = setRow.rest,
+                                            onChange = { onUpdateSet(setRow.copy(rest = it)) },
+                                            enabled = configEnabled,
+                                            invalid = rowValidation.restInvalid,
+                                            keyboardType = KeyboardType.Number,
+                                            fieldTag = "routine_rest_${exercise.id}_$setNumber",
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+
+                                    IconButton(
+                                        onClick = { onRemoveSet(setRow.rowId) },
+                                        enabled = configEnabled,
+                                        modifier = Modifier
+                                            .size(40.dp, 48.dp)
+                                            .testTag("routine_delete_set_${exercise.id}_$setNumber")
+                                    ) {
+                                        Icon(
+                                            Symbols.Default.Delete,
+                                            contentDescription = stringResource(R.string.routine_remove_set_named, exercise.name, setNumber),
+                                            tint = if (configEnabled) c.muted else c.muted.copy(alpha = 0.5f),
+                                            modifier = Modifier.size(18.dp)
                                         )
                                     }
                                 }
-
-                                if (durationMode) {
-                                    RoutineSetField(
-                                        label = stringResource(R.string.routine_duration_seconds),
-                                        value = setRow.duration,
-                                        onChange = { onUpdateSet(setRow.copy(duration = it)) },
-                                        enabled = configEnabled,
-                                        invalid = !setRow.isDurationValid(rawConfig.trackingType),
-                                        keyboardType = KeyboardType.Ascii,
-                                        fieldTag = "routine_duration_${exercise.id}_$setNumber",
-                                        modifier = Modifier.weight(1.4f)
-                                    )
-                                    RoutineSetField(
-                                        label = stringResource(R.string.routine_set_rest_label),
-                                        value = setRow.rest,
-                                        onChange = { onUpdateSet(setRow.copy(rest = it)) },
-                                        enabled = configEnabled,
-                                        invalid = !setRow.isRestValid,
-                                        keyboardType = KeyboardType.Number,
-                                        fieldTag = "routine_rest_${exercise.id}_$setNumber",
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                } else {
-                                    RoutineSetField(
-                                        label = stringResource(R.string.routine_set_weight_label),
-                                        value = setRow.weight,
-                                        onChange = { onUpdateSet(setRow.copy(weight = it)) },
-                                        enabled = configEnabled,
-                                        invalid = !setRow.isWeightValid(rawConfig.trackingType),
-                                        keyboardType = KeyboardType.Decimal,
-                                        fieldTag = "routine_weight_${exercise.id}_$setNumber",
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    RoutineSetField(
-                                        label = stringResource(R.string.routine_set_reps_label),
-                                        value = setRow.reps,
-                                        onChange = { onUpdateSet(setRow.copy(reps = it)) },
-                                        enabled = configEnabled,
-                                        invalid = !setRow.isRepsValid(rawConfig.trackingType),
-                                        keyboardType = KeyboardType.Number,
-                                        fieldTag = "routine_reps_${exercise.id}_$setNumber",
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    RoutineSetField(
-                                        label = stringResource(R.string.routine_set_rest_label),
-                                        value = setRow.rest,
-                                        onChange = { onUpdateSet(setRow.copy(rest = it)) },
-                                        enabled = configEnabled,
-                                        invalid = !setRow.isRestValid,
-                                        keyboardType = KeyboardType.Number,
-                                        fieldTag = "routine_rest_${exercise.id}_$setNumber",
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                }
-
-                                IconButton(
-                                    onClick = { onRemoveSet(setRow.rowId) },
-                                    enabled = configEnabled,
-                                    modifier = Modifier
-                                        .size(40.dp, 48.dp)
-                                        .testTag("routine_delete_set_${exercise.id}_$setNumber")
-                                ) {
-                                    Icon(
-                                        Symbols.Default.Delete,
-                                        contentDescription = stringResource(R.string.routine_remove_set_named, exercise.name, setNumber),
-                                        tint = if (configEnabled) c.muted else c.muted.copy(alpha = 0.5f),
-                                        modifier = Modifier.size(18.dp)
-                                    )
+                                rowValidation.messageRes?.let { errorRes ->
+                                    IMFITFieldError(message = stringResource(errorRes))
                                 }
                             }
                         }
                     }
                 }
-                if (!valid) {
+                val hasRowError = rawConfig.setRows.any {
+                    !Validator.validateRoutineSetInputs(
+                        it.weight,
+                        it.reps,
+                        it.duration,
+                        it.rest,
+                        rawConfig.trackingType
+                    ).isValid
+                }
+                if (!valid && !hasRowError) {
                     RoutineFailure(stringResource(R.string.routine_config_invalid))
                 }
             }

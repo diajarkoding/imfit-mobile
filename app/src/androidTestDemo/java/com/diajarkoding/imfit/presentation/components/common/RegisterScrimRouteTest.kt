@@ -36,6 +36,7 @@ class RegisterScrimRouteTest {
             rule.onNodeWithContentDescription(text(R.string.redesign_profile)).performClick()
             rule.onNodeWithTag("profile_list").performScrollToNode(hasTestTag("profile_logout"))
             rule.onNodeWithTag("profile_logout").performClick()
+            rule.onNodeWithTag("profile_logout_confirm").performClick()
             waitFor(text(R.string.login_redirect_action))
             rule.onNodeWithText(text(R.string.login_redirect_action)).performClick()
             waitFor(text(R.string.register_select_birth_date))

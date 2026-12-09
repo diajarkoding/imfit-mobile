@@ -61,4 +61,7 @@
     <string name="active_set_distance_meters">Distance (meters)</string>
     <string name="active_set_distance_meters_input">Distance in meters</string>
     <string name="active_session_stats_empty">No sets completed yet. Statistics appear after you finish a set.</string>
+    <string name="rest_timer_invalid_duration">Enter a rest duration between 1 second and 10 minutes.</string>
+    <string name="active_set_incomplete_hint">Enter required values before completing this set.</string>
+    <string name="active_session_finish_error_title">Workout not saved yet</string>
 </resources>

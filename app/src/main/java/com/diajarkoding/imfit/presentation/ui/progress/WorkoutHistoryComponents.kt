@@ -50,8 +50,12 @@ import com.diajarkoding.imfit.presentation.components.common.CalendarMonth
 import com.diajarkoding.imfit.presentation.components.common.CheckCircle
 import com.diajarkoding.imfit.presentation.components.common.Delete
 import com.diajarkoding.imfit.presentation.components.common.FitnessCenter
+import com.diajarkoding.imfit.presentation.components.common.IMFITFeedbackTone
+import com.diajarkoding.imfit.presentation.components.common.IMFITStateCard
+import com.diajarkoding.imfit.presentation.components.common.IMFITStatusBanner
 import com.diajarkoding.imfit.presentation.components.common.Symbols
 import com.diajarkoding.imfit.presentation.components.common.Timer
+import com.diajarkoding.imfit.presentation.components.common.shimmerBrush
 import com.diajarkoding.imfit.presentation.ui.workout.WorkoutMeasurementMetrics
 import com.diajarkoding.imfit.presentation.ui.workout.workoutSetMeasurementText
 import com.diajarkoding.imfit.presentation.ui.workout.exerciseHeaderMetricText
@@ -100,74 +104,15 @@ internal fun WorkoutHistoryUpdateFailureBanner(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = IMFITColors.training
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag("workout_history_banner_error")
-            .semantics { liveRegion = LiveRegionMode.Polite },
-        shape = RoundedCornerShape(10.dp),
-        color = colors.errorContainer
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.Top
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_auth_error),
-                    contentDescription = null,
-                    tint = colors.error,
-                    modifier = Modifier.size(20.dp)
-                )
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.workout_history_banner_error_title),
-                        color = colors.error,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        text = stringResource(R.string.workout_history_banner_error_message),
-                        color = colors.error,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            }
-            OutlinedButton(
-                onClick = onRetry,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .testTag("workout_history_banner_retry"),
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, colors.error),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = colors.surface,
-                    contentColor = colors.error
-                )
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_home_refresh),
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.workout_history_retry_action),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-        }
-    }
+    IMFITStatusBanner(
+        title = stringResource(R.string.workout_history_banner_error_title),
+        message = stringResource(R.string.workout_history_banner_error_message),
+        tone = IMFITFeedbackTone.Error,
+        actionLabel = stringResource(R.string.workout_history_retry_action),
+        onAction = onRetry,
+        actionTag = "workout_history_banner_retry",
+        modifier = modifier.testTag("workout_history_banner_error")
+    )
 }
 
 @Composable
@@ -642,6 +587,7 @@ internal fun WorkoutHistoryLoadingSkeleton(
     modifier: Modifier = Modifier
 ) {
     val colors = IMFITColors.training
+    val brush = shimmerBrush()
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -659,15 +605,15 @@ internal fun WorkoutHistoryLoadingSkeleton(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SkeletonMetricCard(Modifier.weight(1f))
-            SkeletonMetricCard(Modifier.weight(1f))
+            SkeletonMetricCard(brush, Modifier.weight(1f))
+            SkeletonMetricCard(brush, Modifier.weight(1f))
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SkeletonMetricCard(Modifier.weight(1f))
-            SkeletonMetricCard(Modifier.weight(1f))
+            SkeletonMetricCard(brush, Modifier.weight(1f))
+            SkeletonMetricCard(brush, Modifier.weight(1f))
         }
         // Session card skeleton
         Surface(
@@ -684,28 +630,28 @@ internal fun WorkoutHistoryLoadingSkeleton(
                     modifier = Modifier
                         .size(width = 156.dp, height = 18.dp)
                         .clip(RoundedCornerShape(5.dp))
-                        .background(colors.border)
+                        .background(brush)
                 )
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(28.dp)
                         .clip(RoundedCornerShape(5.dp))
-                        .background(colors.border)
+                        .background(brush)
                 )
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(24.dp)
                         .clip(RoundedCornerShape(5.dp))
-                        .background(colors.border)
+                        .background(brush)
                 )
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(24.dp)
                         .clip(RoundedCornerShape(5.dp))
-                        .background(colors.border)
+                        .background(brush)
                 )
             }
         }
@@ -713,7 +659,10 @@ internal fun WorkoutHistoryLoadingSkeleton(
 }
 
 @Composable
-private fun SkeletonMetricCard(modifier: Modifier = Modifier) {
+private fun SkeletonMetricCard(
+    brush: androidx.compose.ui.graphics.Brush,
+    modifier: Modifier = Modifier
+) {
     val colors = IMFITColors.training
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -729,13 +678,13 @@ private fun SkeletonMetricCard(modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .size(width = 64.dp, height = 10.dp)
                     .clip(RoundedCornerShape(5.dp))
-                    .background(colors.border)
+                    .background(brush)
             )
             Box(
                 modifier = Modifier
                     .size(width = 92.dp, height = 22.dp)
                     .clip(RoundedCornerShape(5.dp))
-                    .background(colors.border)
+                    .background(brush)
             )
         }
     }
@@ -745,43 +694,13 @@ private fun SkeletonMetricCard(modifier: Modifier = Modifier) {
 internal fun WorkoutHistoryEmptyState(
     modifier: Modifier = Modifier
 ) {
-    val colors = IMFITColors.training
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 32.dp, horizontal = 16.dp)
-            .testTag("workout_history_empty"),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(64.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(colors.primaryContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Symbols.Default.CalendarMonth,
-                contentDescription = null,
-                tint = colors.onPrimaryContainer,
-                modifier = Modifier.size(28.dp)
-            )
-        }
-        Text(
-            text = stringResource(R.string.workout_history_empty_title),
-            color = colors.text,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center
-        )
-        Text(
-            text = stringResource(R.string.workout_history_empty_message),
-            color = colors.muted,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center
-        )
-    }
+    IMFITStateCard(
+        title = stringResource(R.string.workout_history_empty_title),
+        message = stringResource(R.string.workout_history_empty_message),
+        icon = Symbols.Default.CalendarMonth,
+        tone = IMFITFeedbackTone.Info,
+        modifier = modifier.testTag("workout_history_empty")
+    )
 }
 
 @Composable
@@ -789,66 +708,14 @@ internal fun WorkoutHistoryErrorState(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = IMFITColors.training
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 32.dp, horizontal = 16.dp)
-            .testTag("workout_history_error")
-            .semantics { liveRegion = LiveRegionMode.Polite },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(64.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(colors.errorContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_auth_error),
-                contentDescription = null,
-                tint = colors.error,
-                modifier = Modifier.size(28.dp)
-            )
-        }
-        Text(
-            text = stringResource(R.string.workout_history_error_title),
-            color = colors.text,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center
-        )
-        Text(
-            text = stringResource(R.string.workout_history_error_message),
-            color = colors.muted,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center
-        )
-        Button(
-            onClick = onRetry,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 54.dp)
-                .testTag("workout_history_retry"),
-            shape = RoundedCornerShape(10.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = colors.primary,
-                contentColor = colors.onPrimary
-            )
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_home_refresh),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = stringResource(R.string.workout_history_retry_action),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
-    }
+    IMFITStateCard(
+        title = stringResource(R.string.workout_history_error_title),
+        message = stringResource(R.string.workout_history_error_message),
+        icon = Symbols.Default.CalendarMonth,
+        tone = IMFITFeedbackTone.Error,
+        actionLabel = stringResource(R.string.workout_history_retry_action),
+        onAction = onRetry,
+        actionTag = "workout_history_retry",
+        modifier = modifier.testTag("workout_history_error")
+    )
 }

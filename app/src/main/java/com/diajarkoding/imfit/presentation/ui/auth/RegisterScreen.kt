@@ -198,10 +198,15 @@ private fun PhotoIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, siz
 @Composable
 internal fun PhotoSourceSheet(onDismiss: () -> Unit, onCamera: () -> Unit, onGallery: () -> Unit) {
     val colors = IMFITColors.training
-    ModalBottomSheet(onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        scrimColor = Scrim.copy(alpha = IMFITOpacity.scrim),
-        containerColor = colors.surface, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    IMFITBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.register_choose_photo), color = colors.text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.auth_photo_source_description), color = colors.muted, style = MaterialTheme.typography.bodyMedium)

@@ -37,4 +37,5 @@
     <string name="progress_overview_volume_compact">Volume</string>
     <string name="progress_overview_training_time">Waktu latihan</string>
     <string name="progress_requires_connection">Butuh koneksi internet untuk memuat progres</string>
+    <string name="progress_stale_data_banner">Menampilkan progres tersimpan karena gagal menyegarkan. Coba lagi.</string>
 </resources>

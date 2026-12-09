@@ -34,8 +34,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.diajarkoding.imfit.R
-import com.diajarkoding.imfit.presentation.components.common.IMFITLanguageSwitch
-import com.diajarkoding.imfit.presentation.components.common.IMFITThemeSwitch
 import com.diajarkoding.imfit.presentation.components.common.*
 import com.diajarkoding.imfit.presentation.ui.progress.ProgressState
 import com.diajarkoding.imfit.theme.*
@@ -157,19 +155,38 @@ internal fun ProfileLogout(onLogout: () -> Unit) {
 @Composable
 internal fun ProfileLoadFailure(onRetry: () -> Unit) {
     val colors = IMFITColors.training
-    Surface(Modifier.fillMaxWidth().testTag("profile_error").semantics { liveRegion = LiveRegionMode.Polite },
-        shape = IMFITShapes.CardSmall, color = colors.surface) {
+    Surface(
+        Modifier
+            .fillMaxWidth()
+            .testTag("profile_error")
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        shape = RoundedCornerShape(IMFITFeedbackTokens.bannerRadius),
+        color = colors.surface,
+        border = BorderStroke(IMFITComponentSizes.border, colors.border)
+    ) {
         Row(Modifier.height(IntrinsicSize.Min)) {
-            Box(Modifier.width(3.dp).fillMaxHeight().background(colors.error))
+            Box(Modifier.width(IMFITFeedbackTokens.accentBarWidth).fillMaxHeight().background(colors.error))
             Column(Modifier.weight(1f).padding(IMFITSpacing.cardPaddingLarge), verticalArrangement = Arrangement.spacedBy(IMFITSpacing.md)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(IMFITSpacing.controlGap), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.ic_auth_error), null, Modifier.size(IMFITSizes.iconSm), tint = colors.error)
+                    Box(
+                        modifier = Modifier
+                            .size(IMFITFeedbackTokens.iconPlateSize)
+                            .clip(CircleShape)
+                            .background(colors.errorContainer),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(painterResource(R.drawable.ic_auth_error), null, Modifier.size(IMFITFeedbackTokens.iconSize), tint = colors.error)
+                    }
                     Text(stringResource(R.string.profile_error_title), color = colors.text, style = IMFITTypography.statusTitle)
                 }
                 Text(stringResource(R.string.profile_error_message), color = colors.muted, style = IMFITTypography.supporting)
-                OutlinedButton(onRetry, Modifier.fillMaxWidth().heightIn(min = IMFITSizes.buttonHeight).testTag("profile_retry"),
-                    shape = RoundedCornerShape(IMFITCornerRadius.small), border = BorderStroke(IMFITComponentSizes.border, colors.primary),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.primary)) {
+                OutlinedButton(
+                    onRetry,
+                    Modifier.fillMaxWidth().heightIn(min = IMFITSizes.buttonHeight).testTag("profile_retry"),
+                    shape = RoundedCornerShape(IMFITCornerRadius.small),
+                    border = BorderStroke(IMFITComponentSizes.border, colors.primary),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.primary)
+                ) {
                     Icon(painterResource(R.drawable.ic_home_refresh), null, Modifier.size(IMFITSizes.iconSm))
                     Spacer(Modifier.width(IMFITSpacing.sm))
                     Text(stringResource(R.string.profile_retry_label), style = MaterialTheme.typography.labelLarge)

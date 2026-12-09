@@ -10,4 +10,7 @@
     <string name="profile_retry_label">Coba lagi</string>
     <string name="profile_loading">Memuat profil</string>
     <string name="profile_logout_label">Keluar</string>
+    <string name="profile_logout_dialog_title">Keluar dari akun?</string>
+    <string name="profile_logout_dialog_message">Sesi aktif di perangkat ini akan berakhir. Riwayat latihanmu tetap tersimpan di akun.</string>
+    <string name="profile_logout_confirm">Keluar</string>
 </resources>

@@ -99,4 +99,8 @@
     <string name="measurement_other_duration">Waktu eksekusi lainnya</string>
     <string name="measurement_distance">Jarak</string>
     <string name="measurement_legacy_notice">Pengukuran historis dipertahankan sesuai catatan asli dan belum diverifikasi.</string>
+    <string name="routine_set_error_weight">Beban harus antara 0–1000 kg (maksimal 2 desimal).</string>
+    <string name="routine_set_error_reps">Repetisi harus bilangan bulat 1–100.</string>
+    <string name="routine_set_error_duration">Durasi harus 00:00:01–24:00:00 (JJ:MM:DD).</string>
+    <string name="routine_set_error_rest">Waktu istirahat harus 0–600 detik.</string>
 </resources>

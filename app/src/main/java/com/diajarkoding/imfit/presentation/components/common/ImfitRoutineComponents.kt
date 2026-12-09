@@ -121,68 +121,54 @@ fun RoutineNameField(value: String, onChange: (String) -> Unit, enabled: Boolean
                 unfocusedPlaceholderColor = c.muted,
                 disabledPlaceholderColor = c.muted
             ))
-        if (errorMessage != null) RoutineFailure(errorMessage)
+        if (errorMessage != null) IMFITFieldError(errorMessage)
     }
 }
 
 @Composable
 fun RoutineFailure(message: String, onRetry: (() -> Unit)? = null) {
-    val c = IMFITColors.training
-    Surface(color = c.surface, shape = RoutineControlShape, modifier = Modifier.fillMaxWidth()
-        .semantics { liveRegion = LiveRegionMode.Polite }) {
-        Row(Modifier.height(IntrinsicSize.Min)) {
-            Box(Modifier.width(3.dp).fillMaxHeight().background(c.error))
-            Row(Modifier.weight(1f).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Icon(painterResource(R.drawable.ic_auth_error), null, tint = c.error, modifier = Modifier.size(20.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(message, color = c.muted, style = MaterialTheme.typography.bodyMedium)
-                    if (onRetry != null) TextButton(onRetry) { Text(stringResource(R.string.routine_retry), color = c.primary) }
-                }
-            }
-        }
-    }
+    IMFITStatusBanner(
+        message = message,
+        tone = IMFITFeedbackTone.Error,
+        actionLabel = onRetry?.let { stringResource(R.string.routine_retry) },
+        onAction = onRetry
+    )
 }
 
 @Composable
 fun RoutineLoading(label: String, topPadding: Dp = 24.dp) {
-    val c = IMFITColors.training
-    Column(Modifier.fillMaxWidth().padding(top = topPadding, bottom = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
-        verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        LinearProgressIndicator(Modifier.fillMaxWidth(), color = c.primary, trackColor = c.primaryContainer)
-        Text(label, color = c.muted, style = MaterialTheme.typography.bodyMedium)
-    }
+    IMFITInlineLoading(label = label, topPadding = topPadding)
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun RoutineDialog(title: String, message: String, icon: ImageVector, confirmText: String,
-    onConfirm: () -> Unit, onDismiss: () -> Unit, processing: Boolean = false, destructive: Boolean = false,
-    errorMessage: String? = null, confirmEnabled: Boolean = true, content: @Composable () -> Unit = {}) {
-    val c = IMFITColors.training
-    IMFITPlatformDialog(onDismissRequest = { if (!processing) onDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.padding(24.dp).widthIn(max = 420.dp).fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = c.surface) {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Icon(icon, null, tint = if (destructive) c.error else c.primary, modifier = Modifier.size(24.dp))
-                    Text(title, color = c.text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                }
-                Text(message, color = c.muted, style = MaterialTheme.typography.bodyMedium)
-                content()
-                if (errorMessage != null) RoutineFailure(errorMessage)
-                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onDismiss, enabled = !processing, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Text(stringResource(R.string.action_cancel), color = c.muted)
-                    }
-                    Button(onConfirm, enabled = !processing && confirmEnabled, modifier = Modifier.heightIn(min = 48.dp)
-                        .semantics { liveRegion = LiveRegionMode.Polite }, shape = RoutineControlShape,
-                        colors = ButtonDefaults.buttonColors(containerColor = if (destructive) c.errorContainer else c.primary,
-                            contentColor = if (destructive) c.error else c.onPrimary)) {
-                        if (processing) { CircularProgressIndicator(Modifier.size(18.dp), color = c.primary, strokeWidth = 2.dp); Spacer(Modifier.width(8.dp)) }
-                        Text(confirmText)
-                    }
-                }
-            }
-        }
-    }
+fun RoutineDialog(
+    title: String,
+    message: String,
+    icon: ImageVector,
+    confirmText: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    processing: Boolean = false,
+    destructive: Boolean = false,
+    errorMessage: String? = null,
+    confirmEnabled: Boolean = true,
+    actionLayout: IMFITDialogActionLayout = if (destructive) IMFITDialogActionLayout.EqualSplit else IMFITDialogActionLayout.CompactEnd,
+    content: @Composable () -> Unit = {}
+) {
+    IMFITStandardDialog(
+        onDismissRequest = onDismiss,
+        title = title,
+        message = message,
+        icon = icon,
+        type = if (destructive) IMFITDialogType.DESTRUCTIVE else IMFITDialogType.DEFAULT,
+        confirmText = confirmText,
+        dismissText = stringResource(R.string.action_cancel),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+        processing = processing,
+        confirmEnabled = confirmEnabled,
+        errorMessage = errorMessage,
+        actionLayout = actionLayout,
+        content = content
+    )
 }

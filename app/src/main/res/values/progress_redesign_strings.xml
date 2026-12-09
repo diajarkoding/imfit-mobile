@@ -40,4 +40,5 @@
     <string name="progress_overview_volume_compact">Volume</string>
     <string name="progress_overview_training_time">Training time</string>
     <string name="progress_requires_connection">Internet connection needed to load progress</string>
+    <string name="progress_stale_data_banner">Showing saved progress because refresh failed. Try again to sync.</string>
 </resources>

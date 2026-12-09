@@ -108,7 +108,16 @@ fun HomeScreen(
                         is SectionLoadState.Success -> HomeLastWorkout(lastState.data, onClick = onNavigateToWorkoutLog)
                         is SectionLoadState.Error -> {
                             if (lastState.hasPreviousData) {
-                                HomeLastWorkout(lastState.previousData, onClick = onNavigateToWorkoutLog)
+                                Column(verticalArrangement = Arrangement.spacedBy(IMFITSpacing.sm)) {
+                                    IMFITStatusBanner(
+                                        message = stringResource(R.string.home_stale_data_banner),
+                                        tone = IMFITFeedbackTone.Warning,
+                                        actionLabel = stringResource(R.string.redesign_retry),
+                                        onAction = viewModel::refresh,
+                                        modifier = Modifier.testTag("home_last_workout_stale")
+                                    )
+                                    HomeLastWorkout(lastState.previousData, onClick = onNavigateToWorkoutLog)
+                                }
                             } else {
                                 HomeSectionErrorCard(
                                     message = stringResource(
@@ -174,6 +183,15 @@ fun HomeScreen(
                 }
                 is SectionLoadState.Error -> {
                     if (tplState.hasPreviousData && !tplState.previousData.isNullOrEmpty()) {
+                        item(key = "templates_stale") {
+                            IMFITStatusBanner(
+                                message = stringResource(R.string.home_stale_data_banner),
+                                tone = IMFITFeedbackTone.Warning,
+                                actionLabel = stringResource(R.string.redesign_retry),
+                                onAction = viewModel::refresh,
+                                modifier = Modifier.testTag("home_templates_stale")
+                            )
+                        }
                         items(tplState.previousData, key = { "template_${it.id}" }) { template ->
                             val active = state.activeWorkoutTemplateId == template.id
                             HomeWorkoutCard(template, active) {

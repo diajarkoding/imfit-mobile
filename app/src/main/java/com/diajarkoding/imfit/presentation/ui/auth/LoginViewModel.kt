@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.diajarkoding.imfit.R
+import com.diajarkoding.imfit.core.utils.Validator
 import com.diajarkoding.imfit.data.exception.AuthException
 import com.diajarkoding.imfit.domain.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -44,27 +45,10 @@ class LoginViewModel @Inject constructor(
         val currentState = _state.value
         if (currentState.isLoading || currentState.loginSuccess) return
 
-        var hasError = false
-        var emailError: Int? = null
-        var passwordError: Int? = null
+        val emailError = Validator.validateEmail(currentState.email).errorOrNull
+        val passwordError = Validator.validatePassword(currentState.password).errorOrNull
 
-        if (currentState.email.isBlank()) {
-            emailError = R.string.error_email_required
-            hasError = true
-        } else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(currentState.email).matches()) {
-            emailError = R.string.error_email_invalid
-            hasError = true
-        }
-
-        if (currentState.password.isBlank()) {
-            passwordError = R.string.error_password_required
-            hasError = true
-        } else if (currentState.password.length < 6) {
-            passwordError = R.string.error_password_length
-            hasError = true
-        }
-
-        if (hasError) {
+        if (emailError != null || passwordError != null) {
             _state.update { it.copy(emailError = emailError, passwordError = passwordError) }
             return
         }

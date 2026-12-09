@@ -73,6 +73,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import com.diajarkoding.imfit.R
+import com.diajarkoding.imfit.core.utils.ValidationResult
+import com.diajarkoding.imfit.core.utils.Validator
 import com.diajarkoding.imfit.domain.model.ExerciseLog
 import com.diajarkoding.imfit.domain.model.MAX_REST_SECONDS
 import com.diajarkoding.imfit.domain.model.SetMeasurement
@@ -83,6 +85,12 @@ import com.diajarkoding.imfit.presentation.components.common.CheckCircle
 import com.diajarkoding.imfit.presentation.components.common.Close
 import com.diajarkoding.imfit.presentation.components.common.Delete
 import com.diajarkoding.imfit.presentation.components.common.FitnessCenter
+import com.diajarkoding.imfit.presentation.components.common.IMFITDialogActionLayout
+import com.diajarkoding.imfit.presentation.components.common.IMFITDialogType
+import com.diajarkoding.imfit.presentation.components.common.IMFITFeedbackTone
+import com.diajarkoding.imfit.presentation.components.common.IMFITFieldError
+import com.diajarkoding.imfit.presentation.components.common.IMFITStandardDialog
+import com.diajarkoding.imfit.presentation.components.common.IMFITStatusBanner
 import com.diajarkoding.imfit.presentation.components.common.IMFITPlatformDialog
 import com.diajarkoding.imfit.presentation.components.common.KeyboardArrowRight
 import com.diajarkoding.imfit.presentation.components.common.KeyboardArrowDown
@@ -768,97 +776,22 @@ internal fun CancelWorkoutDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val colors = IMFITColors.training
     val spec = resolveCancelDialogMessage(completedSets, totalSets)
     val message = stringResource(spec.stringRes, *spec.formatArgs.toTypedArray())
 
-    IMFITPlatformDialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(
-            modifier = Modifier
-                .padding(horizontal = 20.dp, vertical = 24.dp)
-                .widthIn(max = 420.dp)
-                .fillMaxWidth()
-                .testTag("cancel_workout_dialog"),
-            shape = RoundedCornerShape(28.dp),
-            color = colors.surface
-        ) {
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(24.dp)
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(colors.errorContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Symbols.Filled.Delete,
-                            contentDescription = null,
-                            tint = colors.error,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    Text(
-                        text = stringResource(R.string.active_session_cancel_title),
-                        color = colors.text,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                Text(
-                    text = message,
-                    color = colors.muted,
-                    style = MaterialTheme.typography.bodyMedium,
-                    lineHeight = 20.sp
-                )
-
-                WorkoutDialogActions(secondary = {
-                    OutlinedButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, colors.border),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = Color.Transparent,
-                            contentColor = colors.text
-                        )
-                    ) {
-                        Text(
-                            text = stringResource(R.string.active_session_cancel_continue),
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-
-                }, primary = {
-                    Button(
-                        onClick = onConfirm,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = colors.errorContainer,
-                            contentColor = colors.error
-                        )
-                    ) {
-                        Text(
-                            text = stringResource(R.string.active_session_cancel_confirm),
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                })
-            }
-        }
-    }
+    IMFITStandardDialog(
+        modifier = Modifier.testTag("cancel_workout_dialog"),
+        onDismissRequest = onDismiss,
+        title = stringResource(R.string.active_session_cancel_title),
+        message = message,
+        icon = Symbols.Filled.Delete,
+        type = IMFITDialogType.DESTRUCTIVE,
+        confirmText = stringResource(R.string.active_session_cancel_confirm),
+        dismissText = stringResource(R.string.active_session_cancel_continue),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+        actionLayout = IMFITDialogActionLayout.EqualSplit
+    )
 }
 
 @Composable
@@ -883,163 +816,116 @@ internal fun RestTimerConfigDialog(
     var draftSoundEnabled by rememberSaveable { mutableStateOf(soundEnabled) }
     var draftVibrationEnabled by rememberSaveable { mutableStateOf(vibrationEnabled) }
 
-    IMFITPlatformDialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(
-            modifier = Modifier
-                .padding(horizontal = 20.dp, vertical = 24.dp)
-                .widthIn(max = 420.dp)
-                .fillMaxWidth()
-                .testTag("rest_timer_config_dialog"),
-            shape = RoundedCornerShape(28.dp),
-            color = colors.surface
+    val durationSeconds = minutes * 60 + seconds
+    val durationValidation = Validator.validateRestTimerDuration(durationSeconds)
+    val durationErrorRes = durationValidation.errorOrNull
+
+    IMFITStandardDialog(
+        modifier = Modifier.testTag("rest_timer_config_dialog"),
+        onDismissRequest = onDismiss,
+        title = stringResource(R.string.active_workout_rest_timer),
+        message = stringResource(R.string.rest_timer_scope_desc),
+        icon = Symbols.Filled.Timer,
+        confirmText = stringResource(R.string.action_save),
+        dismissText = stringResource(R.string.action_cancel),
+        confirmEnabled = durationValidation is ValidationResult.Valid,
+        onConfirm = {
+            onSoundChange(draftSoundEnabled)
+            onVibrationChange(draftVibrationEnabled)
+            onConfirm(durationSeconds)
+        },
+        onDismiss = onDismiss,
+        actionLayout = IMFITDialogActionLayout.EqualSplit
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Column(
+            Text(
+                text = stringResource(R.string.rest_duration_label),
+                color = colors.text,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Medium
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(Modifier.weight(1f)) {
+                    WheelPickerColumn(
+                        value = minutes,
+                        range = 0..MAX_REST_MINUTES,
+                        unit = stringResource(R.string.rest_timer_unit_minutes),
+                        onValueChange = {
+                            minutes = it
+                            if (it == MAX_REST_MINUTES) seconds = 0
+                        }
+                    )
+                }
+                Box(Modifier.weight(1f)) {
+                    WheelPickerColumn(
+                        value = seconds,
+                        range = if (minutes == MAX_REST_MINUTES) 0..0 else 0..59,
+                        unit = stringResource(R.string.rest_timer_unit_seconds),
+                        onValueChange = { seconds = it }
+                    )
+                }
+            }
+
+            if (durationErrorRes != null) {
+                IMFITFieldError(message = stringResource(durationErrorRes))
+            }
+
+            HorizontalDivider(color = colors.border)
+
+            RestTogglePreferenceRow(
+                icon = Symbols.Filled.Timer,
+                label = stringResource(R.string.rest_sound_enabled),
+                checked = draftSoundEnabled,
+                onCheckedChange = { draftSoundEnabled = it }
+            )
+
+            RestTogglePreferenceRow(
+                icon = Symbols.Filled.Schedule,
+                label = stringResource(R.string.rest_vibration_enabled),
+                checked = draftVibrationEnabled,
+                onCheckedChange = { draftVibrationEnabled = it }
+            )
+
+            HorizontalDivider(color = colors.border)
+
+            Row(
                 modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(24.dp)
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(role = Role.Button, onClick = onAlarmSettings)
+                    .padding(vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = stringResource(R.string.active_workout_rest_timer),
-                    color = colors.text,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold
+                    text = stringResource(R.string.rest_full_screen_settings),
+                    color = colors.primary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.weight(1f)
                 )
-
-                Text(
-                    text = stringResource(R.string.rest_timer_scope_desc),
-                    color = colors.muted,
-                    style = MaterialTheme.typography.bodySmall
+                Icon(
+                    imageVector = Symbols.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = colors.primary,
+                    modifier = Modifier.size(16.dp)
                 )
+            }
 
-                Text(
-                    text = stringResource(R.string.rest_duration_label),
-                    color = colors.text,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Medium
+            if (!fullScreenAllowed) {
+                IMFITStatusBanner(
+                    message = stringResource(R.string.rest_full_screen_limited),
+                    tone = IMFITFeedbackTone.Warning
                 )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(Modifier.weight(1f)) {
-                        WheelPickerColumn(
-                            value = minutes,
-                            range = 0..MAX_REST_MINUTES,
-                            unit = stringResource(R.string.rest_timer_unit_minutes),
-                            onValueChange = {
-                                minutes = it
-                                if (it == MAX_REST_MINUTES) seconds = 0
-                            }
-                        )
-                    }
-                    Box(Modifier.weight(1f)) {
-                        WheelPickerColumn(
-                            value = seconds,
-                            range = if (minutes == MAX_REST_MINUTES) 0..0 else 0..59,
-                            unit = stringResource(R.string.rest_timer_unit_seconds),
-                            onValueChange = { seconds = it }
-                        )
-                    }
-                }
-
-                HorizontalDivider(color = colors.border)
-
-                // Sound toggle
-                RestTogglePreferenceRow(
-                    icon = Symbols.Filled.Timer,
-                    label = stringResource(R.string.rest_sound_enabled),
-                    checked = draftSoundEnabled,
-                    onCheckedChange = { draftSoundEnabled = it }
-                )
-
-                // Vibration toggle
-                RestTogglePreferenceRow(
-                    icon = Symbols.Filled.Schedule,
-                    label = stringResource(R.string.rest_vibration_enabled),
-                    checked = draftVibrationEnabled,
-                    onCheckedChange = { draftVibrationEnabled = it }
-                )
-
-                HorizontalDivider(color = colors.border)
-
-                // Alarm banner settings button
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable(role = Role.Button, onClick = onAlarmSettings)
-                        .padding(vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = stringResource(R.string.rest_full_screen_settings),
-                        color = colors.primary,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Icon(
-                        imageVector = Symbols.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = null,
-                        tint = colors.primary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-
-                if (!fullScreenAllowed) {
-                    Text(
-                        text = stringResource(R.string.rest_full_screen_limited),
-                        color = colors.error,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                            .background(colors.errorContainer).padding(12.dp)
-                    )
-                }
-
-                WorkoutDialogActions(secondary = {
-                    OutlinedButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, colors.border),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = Color.Transparent,
-                            contentColor = colors.text
-                        )
-                    ) {
-                        Text(
-                            text = stringResource(R.string.action_cancel),
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-
-                }, primary = {
-                    Button(
-                        onClick = {
-                            onSoundChange(draftSoundEnabled)
-                            onVibrationChange(draftVibrationEnabled)
-                            onConfirm(minutes * 60 + seconds)
-                        },
-                        enabled = minutes * 60 + seconds in 1..MAX_REST_SECONDS,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = colors.primary,
-                            contentColor = colors.onPrimary
-                        )
-                    ) {
-                        Text(
-                            text = stringResource(R.string.action_save),
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                })
             }
         }
     }

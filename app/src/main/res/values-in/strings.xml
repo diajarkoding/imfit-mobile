@@ -59,7 +59,7 @@
     <string name="validator_email">Email tidak boleh kosong.</string>
     <string name="validator_email_format">Format email tidak valid.</string>
     <string name="validator_password">Kata sandi tidak boleh kosong.</string>
-    <string name="validator_password_format">Kata sandi minimal 6 karakter.</string>
+    <string name="validator_password_format">Kata sandi minimal 8 karakter dengan huruf besar, huruf kecil, dan angka.</string>
     <string name="validator_password_match">Kata sandi tidak cocok.</string>
     <string name="validator_dateOfBirth">Tanggal lahir harus diisi.</string>
     <string name="validator_emailOrUsername">Email atau nama pengguna tidak boleh kosong.</string>
@@ -131,6 +131,7 @@
     <string name="home_no_workouts_yet">Belum ada latihan</string>
     <string name="home_create_first">Buat latihan pertamamu untuk memulai</string>
     <string name="home_create_workout">Buat Latihan Baru</string>
+    <string name="home_stale_data_banner">Menampilkan data tersimpan karena gagal menyegarkan. Coba lagi.</string>
 
     <!-- Progress Screen -->
     <string name="progress_title">Progres</string>
@@ -169,7 +170,7 @@
     <!-- Login Screen Additional -->
     <string name="login_welcome_title">Selamat datang kembali</string>
     <string name="login_welcome_subtitle">Masuk untuk melanjutkan perjalanan\nkebugaran Anda.</string>
-    <string name="login_demo_hint">Demo: demo@imfit.com / password123</string>
+    <string name="login_demo_hint">Demo: demo@imfit.com / Password123</string>
     <string name="placeholder_email">Masukkan email Anda</string>
     <string name="placeholder_password">Masukkan kata sandi</string>
 
@@ -340,7 +341,7 @@
     <string name="error_email_required">Email harus diisi</string>
     <string name="error_email_invalid">Format email tidak valid</string>
     <string name="error_password_required">Kata sandi harus diisi</string>
-    <string name="error_password_length">Kata sandi minimal 6 karakter</string>
+    <string name="error_password_length">Kata sandi minimal 8 karakter dengan huruf besar, huruf kecil, dan angka</string>
     <string name="error_confirm_password_required">Konfirmasi kata sandi Anda</string>
     <string name="error_password_mismatch">Kata sandi tidak cocok</string>
     <string name="error_birthdate_required">Tanggal lahir harus diisi</string>
@@ -350,7 +351,7 @@
 
     <!-- Demo User Data -->
     <string name="label_demo_user_name">Pengguna Demo</string>
-    <string name="label_demo_password">password123</string>
+    <string name="label_demo_password">Password123</string>
     <string name="default_user_name">Pengguna</string>
     <string name="user_unknown">tidak diketahui</string>
 

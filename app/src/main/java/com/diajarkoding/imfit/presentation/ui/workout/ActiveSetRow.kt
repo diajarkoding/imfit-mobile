@@ -37,6 +37,7 @@ import com.diajarkoding.imfit.domain.model.TrackingType
 import com.diajarkoding.imfit.domain.model.WorkoutSet
 import com.diajarkoding.imfit.domain.model.isTwoDecimalIn
 import com.diajarkoding.imfit.presentation.components.common.Delete
+import com.diajarkoding.imfit.presentation.components.common.IMFITFieldError
 import com.diajarkoding.imfit.presentation.components.common.Symbols
 import com.diajarkoding.imfit.presentation.components.common.Pause
 import com.diajarkoding.imfit.presentation.components.common.PlayArrow
@@ -469,8 +470,10 @@ internal fun ActiveSetRow(
         .background(if (set.isCompleted) colors.successContainer else Color.Transparent)
         .padding(vertical = 4.dp).testTag("active_set_${set.setNumber}")) {
         if (stopwatch?.recoveryRequired == true) {
-            Text(stringResource(R.string.execution_stopwatch_review), color = colors.error, style = MaterialTheme.typography.bodySmall)
+            IMFITFieldError(message = stringResource(R.string.execution_stopwatch_review))
         }
+        val hasPartialInput = weightText.isNotEmpty() || repsText.isNotEmpty() ||
+            assistanceWeightText.isNotEmpty() || displayedDuration.isNotEmpty() || distanceText.isNotEmpty()
         if (compact) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.active_workout_set_number, set.setNumber),
@@ -487,6 +490,12 @@ internal fun ActiveSetRow(
                 Box(Modifier.weight(1f).padding(start = 8.dp, end = 4.dp)) { inputs() }
                 actions()
             }
+        }
+        if (editable && !isPaused && !isCompleteEligible && hasPartialInput) {
+            IMFITFieldError(
+                message = stringResource(R.string.active_set_incomplete_hint),
+                modifier = Modifier.padding(start = if (compact) 0.dp else 36.dp, top = 4.dp)
+            )
         }
         // Read-only target rest from the frozen snapshot row; never an input and never the live countdown.
         if (isV3 && restTargetSeconds != null) {

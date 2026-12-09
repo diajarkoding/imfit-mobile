@@ -1,9 +1,14 @@
 package com.diajarkoding.imfit.presentation.components.common
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,35 +17,347 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SheetState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.Icon
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.diajarkoding.imfit.theme.DeletePink
-import com.diajarkoding.imfit.theme.IMFITShapes
-import com.diajarkoding.imfit.theme.IMFITSizes
-import com.diajarkoding.imfit.theme.IMFITSpacing
-import com.diajarkoding.imfit.theme.Primary
-import com.diajarkoding.imfit.theme.PrimaryLight
+import com.diajarkoding.imfit.R
+import com.diajarkoding.imfit.theme.IMFITColors
+import com.diajarkoding.imfit.theme.IMFITComponentSizes
+import com.diajarkoding.imfit.theme.IMFITCornerRadius
+import com.diajarkoding.imfit.theme.IMFITDialogTokens
 
 enum class IMFITDialogType {
     DEFAULT,
     DESTRUCTIVE,
     SUCCESS
+}
+
+enum class IMFITDialogActionLayout {
+    CompactEnd,
+    EqualSplit
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun IMFITStandardDialog(
+    onDismissRequest: () -> Unit,
+    title: String,
+    confirmText: String,
+    onConfirm: () -> Unit,
+    modifier: Modifier = Modifier,
+    message: String? = null,
+    icon: ImageVector? = null,
+    type: IMFITDialogType = IMFITDialogType.DEFAULT,
+    dismissText: String = stringResource(R.string.action_cancel),
+    onDismiss: (() -> Unit)? = null,
+    processing: Boolean = false,
+    confirmEnabled: Boolean = true,
+    errorMessage: String? = null,
+    actionLayout: IMFITDialogActionLayout = IMFITDialogActionLayout.CompactEnd,
+    confirmTag: String? = null,
+    content: @Composable (() -> Unit)? = null
+) {
+    val colors = IMFITColors.training
+    val destructive = type == IMFITDialogType.DESTRUCTIVE
+    val iconTint = when (type) {
+        IMFITDialogType.DESTRUCTIVE -> colors.error
+        IMFITDialogType.SUCCESS -> colors.success
+        IMFITDialogType.DEFAULT -> colors.primary
+    }
+    val iconContainer = when (type) {
+        IMFITDialogType.DESTRUCTIVE -> colors.errorContainer
+        IMFITDialogType.SUCCESS -> colors.successContainer
+        IMFITDialogType.DEFAULT -> colors.primaryContainer
+    }
+    val confirmContainer = if (destructive) colors.errorContainer else colors.primary
+    val confirmContent = if (destructive) colors.error else colors.onPrimary
+    val handleDismiss = { if (!processing) (onDismiss ?: onDismissRequest)() }
+
+    IMFITPlatformDialog(
+        onDismissRequest = { if (!processing) onDismissRequest() },
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = modifier
+                .padding(horizontal = IMFITDialogTokens.padding)
+                .widthIn(max = IMFITDialogTokens.maxWidth)
+                .fillMaxWidth(),
+            shape = RoundedCornerShape(IMFITDialogTokens.cornerRadius),
+            color = colors.surface,
+            border = BorderStroke(IMFITComponentSizes.border, colors.border)
+        ) {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(IMFITDialogTokens.padding),
+                verticalArrangement = Arrangement.spacedBy(IMFITDialogTokens.sectionGap)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(IMFITDialogTokens.actionGap + 4.dp)
+                ) {
+                    if (icon != null) {
+                        Box(
+                            modifier = Modifier
+                                .size(IMFITDialogTokens.headerBadgeSize)
+                                .clip(CircleShape)
+                                .background(iconContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                tint = iconTint,
+                                modifier = Modifier.size(IMFITDialogTokens.headerIconSize)
+                            )
+                        }
+                    }
+                    Text(
+                        text = title,
+                        color = colors.text,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                if (!message.isNullOrBlank()) {
+                    Text(
+                        text = message,
+                        color = colors.muted,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+
+                if (content != null) {
+                    content()
+                }
+
+                if (!errorMessage.isNullOrBlank()) {
+                    IMFITStatusBanner(
+                        message = errorMessage,
+                        tone = IMFITFeedbackTone.Error
+                    )
+                }
+
+                when (actionLayout) {
+                    IMFITDialogActionLayout.EqualSplit -> {
+                        val density = LocalDensity.current
+                        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                            val stackVertically =
+                                maxWidth < IMFITDialogTokens.equalSplitStackThreshold ||
+                                    density.fontScale >= IMFITDialogTokens.equalSplitFontScaleThreshold
+                            if (stackVertically) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalArrangement = Arrangement.spacedBy(IMFITDialogTokens.actionGap)
+                                ) {
+                                    ConfirmDialogButton(
+                                        text = confirmText,
+                                        processing = processing,
+                                        enabled = !processing && confirmEnabled,
+                                        containerColor = confirmContainer,
+                                        contentColor = confirmContent,
+                                        progressTint = if (destructive) colors.error else colors.onPrimary,
+                                        onClick = onConfirm,
+                                        modifier = Modifier.fillMaxWidth().let {
+                                            if (confirmTag != null) it.testTag(confirmTag) else it
+                                        }
+                                    )
+                                    OutlinedButton(
+                                        onClick = handleDismiss,
+                                        enabled = !processing,
+                                        shape = RoundedCornerShape(IMFITCornerRadius.small),
+                                        border = BorderStroke(IMFITComponentSizes.border, colors.border),
+                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.text),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = IMFITDialogTokens.actionMinHeight)
+                                    ) {
+                                        Text(
+                                            text = dismissText,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
+                                }
+                            } else {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(IMFITDialogTokens.actionGap)
+                                ) {
+                                    OutlinedButton(
+                                        onClick = handleDismiss,
+                                        enabled = !processing,
+                                        shape = RoundedCornerShape(IMFITCornerRadius.small),
+                                        border = BorderStroke(IMFITComponentSizes.border, colors.border),
+                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.text),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .heightIn(min = IMFITDialogTokens.actionMinHeight)
+                                    ) {
+                                        Text(
+                                            text = dismissText,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
+                                    ConfirmDialogButton(
+                                        text = confirmText,
+                                        processing = processing,
+                                        enabled = !processing && confirmEnabled,
+                                        containerColor = confirmContainer,
+                                        contentColor = confirmContent,
+                                        progressTint = if (destructive) colors.error else colors.onPrimary,
+                                        onClick = onConfirm,
+                                        modifier = Modifier.weight(1f).let {
+                                            if (confirmTag != null) it.testTag(confirmTag) else it
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    IMFITDialogActionLayout.CompactEnd -> {
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(
+                                IMFITDialogTokens.actionGap,
+                                Alignment.End
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(IMFITDialogTokens.actionGap)
+                        ) {
+                            TextButton(
+                                onClick = handleDismiss,
+                                enabled = !processing,
+                                modifier = Modifier.heightIn(min = IMFITDialogTokens.actionMinHeight)
+                            ) {
+                                Text(
+                                    text = dismissText,
+                                    color = colors.muted,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+                            ConfirmDialogButton(
+                                text = confirmText,
+                                processing = processing,
+                                enabled = !processing && confirmEnabled,
+                                containerColor = confirmContainer,
+                                contentColor = confirmContent,
+                                progressTint = if (destructive) colors.error else colors.onPrimary,
+                                onClick = onConfirm,
+                                modifier = Modifier.let {
+                                    if (confirmTag != null) it.testTag(confirmTag) else it
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ConfirmDialogButton(
+    text: String,
+    processing: Boolean,
+    enabled: Boolean,
+    containerColor: Color,
+    contentColor: Color,
+    progressTint: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = IMFITColors.training
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier
+            .heightIn(min = IMFITDialogTokens.actionMinHeight)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        shape = RoundedCornerShape(IMFITCornerRadius.small),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = containerColor,
+            contentColor = contentColor,
+            disabledContainerColor = colors.border,
+            disabledContentColor = colors.muted
+        )
+    ) {
+        if (processing) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(18.dp),
+                color = progressTint,
+                strokeWidth = 2.dp
+            )
+            Spacer(modifier = Modifier.width(IMFITDialogTokens.actionGap))
+        }
+        Text(
+            text = text,
+            fontWeight = FontWeight.SemiBold
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun IMFITBottomSheet(
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val colors = IMFITColors.training
+    ModalBottomSheet(
+        onDismissRequest = onDismissRequest,
+        sheetState = sheetState,
+        modifier = modifier,
+        shape = RoundedCornerShape(
+            topStart = IMFITDialogTokens.cornerRadius,
+            topEnd = IMFITDialogTokens.cornerRadius
+        ),
+        containerColor = colors.surface,
+        contentColor = colors.text,
+        dragHandle = {
+            Box(
+                modifier = Modifier
+                    .padding(top = 12.dp, bottom = 8.dp)
+                    .size(width = 36.dp, height = 4.dp)
+                    .clip(CircleShape)
+                    .background(colors.border)
+            )
+        },
+        content = content
+    )
 }
 
 @Composable
@@ -56,119 +373,23 @@ fun IMFITDialog(
     onDismiss: (() -> Unit)? = null,
     content: @Composable (() -> Unit)? = null
 ) {
-    val iconColor = when (type) {
-        IMFITDialogType.DESTRUCTIVE -> DeletePink
-        IMFITDialogType.SUCCESS -> Primary
-        IMFITDialogType.DEFAULT -> Primary
-    }
-
-    val iconBackground = when (type) {
-        IMFITDialogType.DESTRUCTIVE -> DeletePink.copy(alpha = 0.12f)
-        else -> com.diajarkoding.imfit.theme.IMFITGradients.dialogWash
-    }
-
-    val confirmColor = when (type) {
-        IMFITDialogType.DESTRUCTIVE -> DeletePink
-        else -> Primary
-    }
-
-    IMFITPlatformDialog(
+    IMFITStandardDialog(
         onDismissRequest = onDismissRequest,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = IMFITSpacing.xl),
-            shape = IMFITShapes.Dialog,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(IMFITSpacing.xl),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                // Icon
-                if (icon != null) {
-                    Box(
-                        modifier = Modifier
-                            .size(56.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (type == IMFITDialogType.DESTRUCTIVE) 
-                                    DeletePink.copy(alpha = 0.12f)
-                                else 
-                                    Primary.copy(alpha = 0.12f)
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = iconColor,
-                            modifier = Modifier.size(IMFITSizes.iconLg)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(IMFITSpacing.lg))
-                }
-
-                // Title
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-
-                // Message
-                if (message != null) {
-                    Spacer(modifier = Modifier.height(IMFITSpacing.sm))
-                    Text(
-                        text = message,
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                // Custom content
-                if (content != null) {
-                    Spacer(modifier = Modifier.height(IMFITSpacing.lg))
-                    content()
-                }
-
-                Spacer(modifier = Modifier.height(IMFITSpacing.xl))
-
-                // Buttons
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(
-                        onClick = { onDismiss?.invoke() ?: onDismissRequest() },
-                        modifier = Modifier.heightIn(min = IMFITSizes.buttonHeight)
-                    ) {
-                        Text(
-                            text = dismissText,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(IMFITSpacing.sm))
-                    TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = IMFITSizes.buttonHeight)) {
-                        Text(
-                            text = confirmText,
-                            fontWeight = FontWeight.SemiBold,
-                            color = confirmColor
-                        )
-                    }
-                }
-            }
-        }
-    }
+        title = title,
+        message = message,
+        icon = icon,
+        type = type,
+        confirmText = confirmText,
+        dismissText = dismissText,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+        actionLayout = if (type == IMFITDialogType.DESTRUCTIVE) {
+            IMFITDialogActionLayout.EqualSplit
+        } else {
+            IMFITDialogActionLayout.CompactEnd
+        },
+        content = content
+    )
 }
 
 @Composable
@@ -183,103 +404,17 @@ fun IMFITInputDialog(
     onConfirm: () -> Unit,
     content: @Composable () -> Unit
 ) {
-    IMFITPlatformDialog(
+    IMFITStandardDialog(
         onDismissRequest = onDismissRequest,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = IMFITSpacing.xl),
-            shape = IMFITShapes.Dialog,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(IMFITSpacing.xl)
-            ) {
-                // Header with icon
-                if (icon != null) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape)
-                                .background(Primary.copy(alpha = 0.12f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                tint = Primary,
-                                modifier = Modifier.size(IMFITSizes.iconMd)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(IMFITSpacing.md))
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                } else {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-
-                // Message
-                if (message != null) {
-                    Spacer(modifier = Modifier.height(IMFITSpacing.sm))
-                    Text(
-                        text = message,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(IMFITSpacing.lg))
-
-                // Content (input fields)
-                content()
-
-                Spacer(modifier = Modifier.height(IMFITSpacing.xl))
-
-                // Buttons
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(onClick = onDismissRequest, modifier = Modifier.heightIn(min = IMFITSizes.buttonHeight)) {
-                        Text(
-                            text = dismissText,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(IMFITSpacing.sm))
-                    TextButton(
-                        onClick = onConfirm,
-                        enabled = confirmEnabled,
-                        modifier = Modifier.heightIn(min = IMFITSizes.buttonHeight)
-                    ) {
-                        Text(
-                            text = confirmText,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (confirmEnabled) Primary else Primary.copy(alpha = 0.5f)
-                        )
-                    }
-                }
-            }
-        }
-    }
+        title = title,
+        message = message,
+        icon = icon,
+        type = IMFITDialogType.DEFAULT,
+        confirmText = confirmText,
+        dismissText = dismissText,
+        confirmEnabled = confirmEnabled,
+        onConfirm = onConfirm,
+        actionLayout = IMFITDialogActionLayout.CompactEnd,
+        content = content
+    )
 }

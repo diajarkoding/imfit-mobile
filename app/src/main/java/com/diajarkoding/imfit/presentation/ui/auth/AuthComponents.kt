@@ -62,9 +62,12 @@ internal fun AuthFieldLabel(label: String, error: String? = null, focused: Boole
 
 @Composable
 internal fun AuthFieldError(error: String?) {
-    if (error != null) Text(error, color = IMFITColors.training.error,
-        style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp)
-            .semantics { liveRegion = LiveRegionMode.Polite })
+    if (error != null) {
+        IMFITFieldError(
+            message = error,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+    }
 }
 
 @Composable
@@ -193,31 +196,11 @@ internal fun AuthBorderedRow(
 @Composable
 internal fun AuthOperationError(message: String?, title: String) {
     if (message == null) return
-    val colors = IMFITColors.training
-    // Nonblocking feedback (SqLf7 / uqBq4), not a full-screen data error.
-    Surface(color = colors.surface,
-        shape = RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp),
-        modifier = Modifier.fillMaxWidth()
-            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
-        Row(Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(3.dp).fillMaxHeight().background(colors.error))
-            Row(Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.size(32.dp).background(colors.errorContainer, AuthControlShape),
-                    contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.ic_auth_error), contentDescription = null,
-                        tint = colors.error, modifier = Modifier.size(18.dp))
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(title, color = colors.text, fontWeight = FontWeight.SemiBold,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 19.sp))
-                    Text(message, color = colors.muted,
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 18.sp))
-                }
-            }
-        }
-    }
+    IMFITStatusBanner(
+        title = title,
+        message = message,
+        tone = IMFITFeedbackTone.Error
+    )
 }
 
 @Composable
